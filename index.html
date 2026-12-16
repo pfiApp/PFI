@@ -43,6 +43,7 @@
   .m.on { border: 2px solid var(--accent); background: #FEF2F2; color: var(--accent); }
   .m.on span { color: #7F1D1D; }
   .m.soon { border: 1.5px dashed #CBD5E1; background: #F1F5F9; color: #94A3B8; }
+  .m { font-family: inherit; cursor: pointer; } .m.off { border: 1.5px solid #CBD5E1; background: #fff; color: #334155; } .m.off span { color: #64748B; }
   .dest { border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
   .dest b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--ink); }
   .btn { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
@@ -124,21 +125,33 @@
 <script>
 'use strict';
 /* ==================== CONFIGURACIÓN (solo el programador) ==================== */
-const APP_VERSION = '1.0.5';            // súbala en cada actualización (y VERSION en sw.js)
+const APP_VERSION = '1.1.0';            // súbala en cada actualización (y VERSION en sw.js)
 const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
 const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
 const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
 const JPEG_QUALITY = 0.85;
 
-/* Protocolo PT: 5 secciones, 15 fotos. El nombre del archivo sale de aquí. */
-let SECTIONS = [
-  { title: 'General sin intervenir', shots: [['General', 'General sin intervenir']] },
-  { title: 'Uniones sin intervenir', shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' sin intervenir']) },
-  { title: 'Con tinta penetrante',   shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' con tinta penetrante']) },
-  { title: 'Con revelador blanco',   shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' con revelador']) },
-  { title: 'Dictamen y placa',       shots: [['Dictamen', 'Dictamen'], ['Placa', 'Placa']] }
-];
-let SLOTS = [];
+/* Protocolos por método. El nombre de cada archivo sale de aquí. */
+const U4 = (txt) => [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' ' + txt]);
+const GENERAL = { title: 'General sin intervenir', shots: [['General', 'General sin intervenir']] };
+const UNIONES = { title: 'Uniones sin intervenir', shots: U4('sin intervenir') };
+const CIERRE  = { title: 'Dictamen y placa', shots: [['Dictamen', 'Dictamen'], ['Placa', 'Placa']] };
+const PROTO = {
+  // MT: 15 fotos
+  MT: [GENERAL, UNIONES, { title: 'Con contraste', shots: U4('con contraste') }, { title: 'Con yugo', shots: U4('con yugo') }, CIERRE],
+  // PT: 15 fotos
+  PT: [GENERAL, UNIONES, { title: 'Con tinta penetrante', shots: U4('con tinta penetrante') }, { title: 'Con revelador blanco', shots: U4('con revelador') }, CIERRE],
+  // UT: 12 fotos
+  UT: [GENERAL, UNIONES, { title: 'Equipo calibrado', shots: [['Pantalla', 'Pantalla equipo calibrado']] }, { title: 'Inspección con palpador', shots: U4('con palpador') }, CIERRE]
+};
+const METHOD_NAME = { MT: 'Partículas magnéticas', PT: 'Líquidos penetrantes', UT: 'Ultrasonido' };
+const totalOf = (m) => (PROTO[m] || PROTO.PT).reduce((a, s) => a + s.shots.length, 0);
+function applySections(sec) {
+  if (Array.isArray(sec) && sec.length) PROTO.PT = sec;
+  else if (sec && typeof sec === 'object') Object.keys(sec).forEach((k) => { if (Array.isArray(sec[k]) && sec[k].length) PROTO[k] = sec[k]; });
+}
+let SECTIONS = PROTO.PT, SLOTS = [], CUR_M = 'PT';
+function useMethod(m) { m = PROTO[m] ? m : 'PT'; if (m === CUR_M && SLOTS.length) return; CUR_M = m; SECTIONS = PROTO[m]; buildSlots(); }
 function buildSlots() {
   SLOTS = []; let i = 0;
   SECTIONS.forEach((s, si) => s.shots.forEach(([short, long]) => { i++; SLOTS.push({ i, si, short, file: String(i).padStart(2, '0') + ' ' + long }); }));
@@ -188,7 +201,7 @@ const DB = {
 const kv = { get: (k) => DB.get('kv', k), set: (k, v) => DB.put('kv', v, k) };
 
 /* ==================== Estado ==================== */
-const S = { screen: 'inicio', device: null, insps: [], counts: {}, pending: 0, online: navigator.onLine, syncing: false, lastError: '', config: {}, remoteNums: [], form: { comp: '', num: '', boss: '' }, cur: null, filter: 'todos', q: '', thumbs: {} };
+const S = { screen: 'inicio', device: null, insps: [], counts: {}, pending: 0, online: navigator.onLine, syncing: false, lastError: '', config: {}, remoteNums: [], form: { comp: '', num: '', boss: '', method: '' }, cur: null, filter: 'todos', q: '', thumbs: {} };
 
 async function loadAll() {
   S.insps = (await DB.all('insps')).sort((a, b) => b.created - a.created);
@@ -223,7 +236,7 @@ async function hello() {
     S.config = j.config || {}; S.remoteNums = j.numbers || []; S.lastHello = Date.now();
     if (Array.isArray(j.uids)) await dropDeleted(j.uids);
     await kv.set('config', S.config); await kv.set('remoteNums', S.remoteNums);
-    if (Array.isArray(S.config.sections) && S.config.sections.length) { SECTIONS = S.config.sections; buildSlots(); }
+    if (S.config.sections) { applySections(S.config.sections); CUR_M = ''; if (S.cur) useMethod(S.cur.method); }
     render();
     S.lastError = '';
   } catch (e) { if (API_URL && navigator.onLine) { S.lastError = 'Sin conexión con el Drive'; render(); } /* sin señal: se usa lo último guardado */ }
@@ -308,10 +321,10 @@ function cloudChip() {
   return `<button class="chip" data-act="sync" style="color:${c}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg><span><small>Google Drive</small>${t}</span></button>`;
 }
 function updateCloud() { const c = document.querySelector('.chip'); if (c) c.outerHTML = cloudChip(); }
-function badge(x) { const n = S.counts[x.uid] || 0; return `<span class="badge ${x.status === 'finalizada' && n >= TOTAL() ? 'ok' : 'wa'}">#${esc(x.num)}</span>`; }
+function badge(x) { const n = S.counts[x.uid] || 0; return `<span class="badge ${x.status === 'finalizada' && n >= totalOf(x.method) ? 'ok' : 'wa'}">#${esc(x.num)}</span>`; }
 function itemRow(x) {
   const n = S.counts[x.uid] || 0;
-  return `<button class="item" data-act="open" data-uid="${x.uid}">${badge(x)}<span class="t"><b>${esc(x.comp)}</b><small>${esc(x.method)} · ${n}/${TOTAL()} fotos · ${fmt(x.created)}${x.status === 'finalizada' ? '' : ' · en proceso'}</small></span><span style="color:#94A3B8">›</span></button>`;
+  return `<button class="item" data-act="open" data-uid="${x.uid}">${badge(x)}<span class="t"><b>${esc(x.comp)}</b><small>${esc(x.method)} · ${n}/${totalOf(x.method)} fotos · ${fmt(x.created)}${x.status === 'finalizada' ? '' : ' · en proceso'}</small></span><span style="color:#94A3B8">›</span></button>`;
 }
 
 
@@ -328,12 +341,12 @@ function dupState() {
 }
 function vInicio() {
   const f = S.form, dup = dupState();
-  const ready = f.comp.trim() && f.num && f.boss.trim() && !dup;
+  const ready = f.comp.trim() && f.num && f.boss.trim() && f.method && !dup;
   const proc = S.insps.find((i) => i.status !== 'finalizada');
   const msg = S.config.mensaje ? `<div class="banner b">${esc(S.config.mensaje)}</div>` : '';
   const upd = S.config.minVersion && vlt(APP_VERSION, S.config.minVersion) ? `<div class="banner b">Hay una actualización. Cierre la app y ábrala de nuevo.</div>` : '';
   const pend = S.pending ? `<div class="banner o"><span style="color:#C2410C">☁</span><span class="t"><strong style="color:#9A3412">${S.pending} foto${S.pending > 1 ? 's' : ''} por subir</strong><small>${S.online && API_URL ? 'Guardadas en el celular. Subiendo al Drive.' : 'Guardadas en el celular. Se subirán solas al volver la señal. No borre la app.'}</small></span><button class="mini" data-act="sync">${S.syncing ? 'Subiendo…' : 'Subir ahora'}</button></div>` : '';
-  const res = proc ? `<button class="banner y" data-act="open" data-uid="${proc.uid}"><span class="badge wa">#${esc(proc.num)}</span><span class="t"><strong style="color:#854D0E">En proceso · ${S.counts[proc.uid] || 0} de ${TOTAL()}</strong><small>${esc(proc.comp)} · ${esc(proc.method)}</small></span><b style="color:#92400E;font-size:13px">Continuar ›</b></button>` : '';
+  const res = proc ? `<button class="banner y" data-act="open" data-uid="${proc.uid}"><span class="badge wa">#${esc(proc.num)}</span><span class="t"><strong style="color:#854D0E">En proceso · ${S.counts[proc.uid] || 0} de ${totalOf(proc.method)}</strong><small>${esc(proc.comp)} · ${esc(proc.method)}</small></span><b style="color:#92400E;font-size:13px">Continuar ›</b></button>` : '';
   return `<header class="hdr"><div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0">${icon()}<div><h1>PFI</h1><div class="sub">Protocolo Fotográfico de Inspección</div></div></div>${cloudChip()}</header>
   <div class="wrap">${upd}${msg}${pend}${res}
   <section class="card"><h2>Nueva inspección</h2>
@@ -344,7 +357,7 @@ function vInicio() {
     <div id="dupBox">${dup ? `<div class="alert"><b>Ya existe un registro con el N° ${dup}.</b> Use otro número.</div>` : ''}</div>
     <label class="f">Encargado de la inspección<input class="in" data-f="boss" value="${esc(f.boss)}" placeholder="Nombre y apellido" autocomplete="off"></label>
     <div class="f" style="font-size:12px;font-weight:600;color:#334155">Método de ensayo</div>
-    <div class="methods"><div class="m soon">MT<span>Próximamente</span></div><div class="m on">PT<span>Líquidos penetrantes</span></div><div class="m soon">UT<span>Próximamente</span></div></div>
+    <div class="methods">${['MT', 'PT', 'UT'].map((m) => `<button type="button" class="m ${f.method === m ? 'on' : 'off'}" data-act="method" data-m="${m}">${m}<span>${METHOD_NAME[m]}</span></button>`).join('')}</div>
     <div class="dest">📁<span>Carpeta de destino<b id="destTxt">${f.num ? pad3(f.num) : '___'} ${esc(f.comp.trim().toUpperCase() || '—')}</b></span></div>
     <button class="btn red" id="startBtn" data-act="start" ${ready ? '' : 'disabled'}>${CAMI}${dup ? 'Cambie el N° identificador' : ready ? 'Iniciar registro fotográfico' : 'Complete los datos para iniciar'}</button>
   </section>
@@ -368,7 +381,7 @@ async function vComponente() {
   }).join('');
   return `<header class="hdr" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:6px">
     <button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><span class="badge ${full ? 'ok' : 'wa'}" style="height:36px">#${esc(x.num)}</span>
-    <div style="flex:1;min-width:0;margin-left:6px"><div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.comp)}</div><div class="sub">${esc(x.method)} · Líquidos penetrantes</div></div>
+    <div style="flex:1;min-width:0;margin-left:6px"><div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.comp)}</div><div class="sub">${esc(x.method)} · ${esc(METHOD_NAME[x.method] || '')}</div></div>
     <b style="font-size:22px;color:${full ? '#4ADE80' : '#fff'};margin-right:8px">${done}<span style="font-size:14px;color:#94A3B8">/${TOTAL()}</span></b>${icon(true)}</div>
     <div class="bar"><div style="width:${Math.round(done / TOTAL() * 100)}%;background:${full ? '#22C55E' : 'var(--accent)'}"></div></div></header>
   <div class="wrap" style="gap:8px">${locked ? '<div class="banner b">Inspección finalizada: las fotos están bloqueadas.</div>' : full ? '' : '<div class="banner b">Toque un cuadro o el botón rojo para tomar la foto.</div>'}${secs}</div>
@@ -543,6 +556,7 @@ async function render() {
   const ae = document.activeElement;
   if (S.screen === 'inicio' && ae && ae.dataset && ae.dataset.f && $('#dupBox')) { updateCloud(); updateForm(); return; }
   const app = $('#app');
+  if (S.cur) useMethod(S.cur.method);
   if (S.config.blocked) { app.innerHTML = vBloqueado(); return; }
   const v = { inicio: vInicio, componente: vComponente, revision: vRevision, cierre: vCierre, historial: vHistorial, carpeta: vCarpeta }[S.screen] || vInicio;
   const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f || document.activeElement.id : null;
@@ -552,7 +566,7 @@ async function render() {
 }
 
 function updateForm() {
-  const f = S.form, dup = dupState(), ready = f.comp.trim() && f.num && f.boss.trim() && !dup;
+  const f = S.form, dup = dupState(), ready = f.comp.trim() && f.num && f.boss.trim() && f.method && !dup;
   const box = $('#dupBox'); if (!box) return;
   box.innerHTML = dup ? `<div class="alert"><b>Ya existe un registro con el N° ${dup}.</b> Use otro número.</div>` : '';
   const n = document.querySelector('[data-f="num"]'); if (n) n.classList.toggle('bad', !!dup);
@@ -577,10 +591,11 @@ document.addEventListener('click', async (e) => {
   if (a === 'sync') sync(true);
   if (a === 'start') {
     const f = S.form; if (dupState()) return;
-    const x = { uid: uuid(), num: pad3(f.num), comp: f.comp.trim().toUpperCase(), method: 'PT', boss: f.boss.trim(), created: Date.now(), status: 'proceso', device: S.device };
-    await DB.put('insps', x); S.form = { comp: '', num: '', boss: '' }; S.cur = x; await loadAll(); await refreshHave(); go('componente');
+    const x = { uid: uuid(), num: pad3(f.num), comp: f.comp.trim().toUpperCase(), method: f.method, boss: f.boss.trim(), created: Date.now(), status: 'proceso', device: S.device };
+    await DB.put('insps', x); S.form = { comp: '', num: '', boss: '', method: '' }; S.cur = x; useMethod(x.method); await loadAll(); await refreshHave(); go('componente');
   }
-  if (a === 'open') { S.cur = S.insps.find((i) => i.uid === b.dataset.uid); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
+  if (a === 'method') { S.form.method = b.dataset.m; render(); return; }
+  if (a === 'open') { S.cur = S.insps.find((i) => i.uid === b.dataset.uid); useMethod(S.cur.method); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
   if (a === 'shoot') { await refreshHave(); openCamera(+b.dataset.slot); }
   if (a === 'view') openViewer(+b.dataset.slot);
   if (a === 'viewClose') closeViewer();
@@ -623,7 +638,7 @@ setInterval(() => sync(), 60000);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // pide que el sistema no borre el cajón
   S.device = await kv.get('device'); if (!S.device) { S.device = uuid(); await kv.set('device', S.device); }
   S.config = await kv.get('config') || {}; S.remoteNums = await kv.get('remoteNums') || [];
-  if (Array.isArray(S.config.sections) && S.config.sections.length) { SECTIONS = S.config.sections; buildSlots(); }
+  if (S.config.sections) applySections(S.config.sections);
   await loadAll(); await render(); setTimeout(showInstall, 800);
   await hello(); sync();
 })();
