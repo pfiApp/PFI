@@ -150,7 +150,7 @@
 <script>
 'use strict';
 /* ==================== CONFIGURACIÓN (solo el programador) ==================== */
-const APP_VERSION = '2.0.1';            // súbala en cada actualización (y VERSION en sw.js)
+const APP_VERSION = '2.1.1';            // súbala en cada actualización (y VERSION en sw.js)
 const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
 const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
 const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
@@ -237,7 +237,7 @@ const DB = {
 const kv = { get: (k) => DB.get('kv', k), set: (k, v) => DB.put('kv', v, k) };
 
 /* ==================== Estado ==================== */
-const S = { screen: 'inicio', device: null, insps: [], counts: {}, pending: 0, online: navigator.onLine, syncing: false, lastError: '', config: {}, remoteNums: [], form: { comp: '', num: '', boss: '', methods: [] }, mc: {}, cur: null, filter: 'todos', q: '', thumbs: {} };
+const S = { screen: 'inicio', device: null, insps: [], counts: {}, pending: 0, online: navigator.onLine, syncing: false, lastError: '', config: {}, remoteNums: [], form: { comp: '', num: '', boss: '', methods: [] }, mc: {}, rph: {}, cur: null, filter: 'todos', q: '', thumbs: {} };
 
 async function loadAll() {
   S.insps = (await DB.all('insps')).sort((a, b) => b.created - a.created);
@@ -544,17 +544,47 @@ function vHistorial() {
 }
 
 /* Inspección hecha en otro celular: solo lectura, las fotos se ven en el Drive. */
+/* Inspección de otro celular: fotos de solo lectura, traídas del Drive. */
+const TH = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const LOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+async function loadRemote(x) {
+  try { const j = await api('list', { uid: x.uid, ids: true }); S.rph[x.uid] = j.items || []; }
+  catch (e) { S.rph[x.uid] = 'err'; }
+  if (S.screen === 'remota' && S.cur && S.cur.uid === x.uid) render();
+}
+function remotePhotos(x) {
+  const ph = S.rph[x.uid];
+  if (ph === undefined) { S.rph[x.uid] = null; loadRemote(x); }
+  if (!ph) return '<div class="card" style="align-items:center;color:#475569;font-size:13px">Cargando fotos del Drive…</div>';
+  if (ph === 'err') return '<div class="banner y" style="font-size:13px;color:#713F12">No se pudieron cargar las fotos. Revise la señal y vuelva a abrir la carpeta.</div>';
+  if (!ph.length) return '<div class="card" style="align-items:center;color:#475569;font-size:13px">Todavía no hay fotos en el Drive.</div>';
+  const ms = mlist(x), multi = ms.length > 1;
+  const groups = multi ? ms.map((m) => [m, ph.filter((f) => f.sub === m)]) : [[ms[0], ph]];
+  return groups.map(([m, list]) => `<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12px;color:#334155">${esc(m)} · ${list.length}/${totalOf(m)}</b><div class="grid">${list.map((f) => `<figure data-act="rview" data-id="${esc(f.id)}" data-n="${esc(f.name)}"><img src="${TH(f.id, 480)}" alt="" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(f.name.replace(/\.jpe?g$/i, ''))}</figcaption></figure>`).join('')}</div></div>`).join('');
+}
+function openRemoteViewer(id, name) {
+  const d = document.createElement('div'); d.className = 'viewer'; d.id = 'viewer';
+  d.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94A3B8;font-size:13px">Cargando foto…</div><img src="${TH(id, 2000)}" alt="" referrerpolicy="no-referrer" style="position:relative">
+  <div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.7),transparent)"><div style="flex:1;font-size:15px;font-weight:700">${esc(name.replace(/\.jpe?g$/i, ''))}<small style="display:block;font-size:12px;font-weight:500;opacity:.8">Solo lectura · desde Google Drive</small></div><button data-act="viewClose" aria-label="Cerrar" style="width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px">✕</button></div>`;
+  document.body.appendChild(d); enablePinch(d.querySelector('img'));
+}
+function sheetLocked() {
+  const x = S.cur, d = document.createElement('div'); d.className = 'sheet-bg'; d.id = 'sheet'; d.style.alignItems = 'center'; d.style.padding = '20px';
+  d.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" style="border-radius:18px;text-align:center;align-items:center;width:100%;max-width:290px;padding:20px 18px 16px;gap:10px"><span style="width:46px;height:46px;border-radius:999px;background:#FEE2E2;color:#DC2626;display:flex;align-items:center;justify-content:center">${LOCK.replace(/15/g, '24')}</span><h3 style="font-size:16px;letter-spacing:.3px">MODO EDITOR BLOQUEADO</h3><p style="margin:0;font-size:13.5px">Solo el encargado que la realizó${x.boss ? ` (<b>${esc(x.boss)}</b>)` : ''}, desde su equipo, puede acceder al modo editor.</p><button class="btn red" style="width:100%;height:46px;margin-top:4px" data-act="closeSheet">Entendido</button></div>`;
+  document.body.appendChild(d);
+}
 function vRemota() {
   const x = S.cur, fin = x.status === 'finalizada', tot = totalOf(x.method);
-  return `<header class="hdr"><button class="back" data-act="go" data-to="historial" aria-label="Volver">${BACK}</button><div style="flex:1"><h1 style="font-size:20px;letter-spacing:0">Carpeta ${esc(x.num)}</h1><div class="sub">${esc(x.serverFolder || folderName(x))}</div></div></header>
+  return `<header class="hdr"><button class="back" data-act="go" data-to="historial" aria-label="Volver">${BACK}</button><div style="flex:1;min-width:0"><h1 style="font-size:20px;letter-spacing:0">Carpeta ${esc(x.num)}</h1><div class="sub">${esc(x.serverFolder || folderName(x))}</div></div><button class="hbtn" style="background:#334155;color:#CBD5E1" data-act="editLocked">${LOCK}Editar</button></header>
   <div class="wrap"><div class="card"><dl class="kv" style="margin:0">
     <dt>Estado</dt><dd style="color:${fin ? '#166534' : '#854D0E'}">${fin ? 'Finalizada' : 'Pendiente'}</dd>
     ${fin && x.result ? `<dt>Resultado</dt><dd><span class="pill ${esc(x.result)}">${esc(x.result)}</span></dd>` : ''}
     <dt>Método</dt><dd>${esc(mlabel(x))}</dd><dt>Encargado</dt><dd>${esc(x.boss)}</dd>
     <dt>Inicio</dt><dd>${fmt(x.created)}</dd>${fin && x.finishedAt ? `<dt>Término</dt><dd>${fmt(x.finishedAt)}</dd>` : ''}
     <dt>Fotos en Drive</dt><dd style="color:${x.photosN >= tot ? '#166534' : '#854D0E'}">${x.photosN}/${tot}</dd></dl></div>
-  <div class="banner b">Esta inspección se registró en otro celular. Sus fotos se pueden ver en Google Drive.${fin ? '' : ' Solo se puede continuar desde el celular donde se inició.'}</div>
-  ${x.url ? `<a class="btn red" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Ver fotos en Google Drive</a>` : ''}
+  <div class="banner b"><span>Inspección de otro celular · <b>solo lectura</b>. Toque una foto para verla en grande.${fin ? '' : ' Solo se puede continuar desde el celular donde se inició.'}</span></div>
+  ${remotePhotos(x)}
+  ${x.url ? `<a class="btn ghost" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Abrir carpeta en Google Drive</a>` : ''}
   </div>`;
 }
 
@@ -570,6 +600,7 @@ async function vCarpeta() {
         : `<div><figure class="empty" data-act="shootOne" data-slot="${z.i}" data-m="${m}">📷<span>Tomar foto</span></figure><figcaption style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(z.file)}</figcaption></div>`; }).join('');
     return `<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12px;color:#334155">${m} · ${Object.keys(ph).length}/${totalOf(m)}</b><div class="grid">${tiles}</div></div>`; }).join('');
   useMethod(keepM);
+  if (!S._ed && x.edDraft) S._ed = Object.assign({}, x.edDraft); // datos a medio editar quedan guardados aunque se cierre la app
   const ev = S._ed || {};
   const head = fin ? (ed ? `<button class="hbtn o" data-act="editDone">${PEN}Terminar</button>` : `<button class="hbtn y" data-act="editAsk">${PEN}Editar</button>`) : '';
   return `<header class="hdr" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:6px"><button class="back" data-act="go" data-to="historial" aria-label="Volver">${BACK}</button><div style="flex:1;min-width:0"><h1 style="font-size:20px;letter-spacing:0">Carpeta ${esc(x.num)}</h1><div class="sub">${esc(x.serverFolder || folderName(x))}</div></div>${head}</div>
@@ -737,7 +768,7 @@ document.addEventListener('input', (e) => {
     if (f === 'num' && e.target.value !== S.form.num) e.target.value = S.form.num;
     updateForm();
   }
-  if (e.target.dataset.ed && S.cur) { S._ed = S._ed || {}; S._ed[e.target.dataset.ed] = e.target.dataset.ed === 'num' ? e.target.value.replace(/\D/g, '').slice(0, 3) : e.target.value; return; }
+  if (e.target.dataset.ed && S.cur) { S._ed = S._ed || {}; S._ed[e.target.dataset.ed] = e.target.dataset.ed === 'num' ? e.target.value.replace(/\D/g, '').slice(0, 3) : e.target.value; const x = S.cur; x.edDraft = Object.assign({}, S._ed); clearTimeout(S._et); S._et = setTimeout(() => DB.put('insps', x), 300); return; }
   if (e.target.dataset.obs && S.cur) { const x = S.cur; x.obs = x.obs || {}; x.obs[e.target.dataset.obs] = e.target.value; clearTimeout(S._ot); S._ot = setTimeout(() => DB.put('insps', x), 400); return; }
   if (e.target.id === 'q') { S.q = e.target.value; clearTimeout(S._qt); S._qt = setTimeout(render, 250); }
 });
@@ -765,12 +796,14 @@ document.addEventListener('click', async (e) => {
   if (a === 'editOff') { $('#sheet').remove(); const x = S.cur, e2 = S._ed || {};
     const comp = (e2.comp ?? x.comp).trim().toUpperCase(), num = pad3(e2.num ?? x.num), boss = (e2.boss ?? x.boss).trim();
     if (comp !== x.comp || num !== x.num || boss !== x.boss) { Object.assign(x, { comp, num, boss }); x.needRename = true; }
-    S._ed = null; x.editing = false; x.editedAt = Date.now(); x.closedSynced = false; await DB.put('insps', x); await loadAll(); render(); sync(); toast('Edición guardada'); return; }
-  if (a === 'open' && !S.insps.some((i) => i.uid === b.dataset.uid)) { const r = allInsps().find((i) => i.uid === b.dataset.uid); if (r) { S.cur = r; go('remota'); } return; }
-  if (a === 'open') { S.cur = S.insps.find((i) => i.uid === b.dataset.uid); const x = S.cur; if (!x.am) { const miss = missing(x); x.am = miss.length ? miss[0][0] : mlist(x)[0]; } useMethod(curM(x)); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
+    S._ed = null; delete x.edDraft; x.editing = false; x.editedAt = Date.now(); x.closedSynced = false; await DB.put('insps', x); await loadAll(); render(); sync(); toast('Edición guardada'); return; }
+  if (a === 'open' && !S.insps.some((i) => i.uid === b.dataset.uid)) { const r = allInsps().find((i) => i.uid === b.dataset.uid); if (r) { S.cur = r; delete S.rph[r.uid]; go('remota'); } return; }
+  if (a === 'open') { S._ed = null; S.cur = S.insps.find((i) => i.uid === b.dataset.uid); const x = S.cur; if (!x.am) { const miss = missing(x); x.am = miss.length ? miss[0][0] : mlist(x)[0]; } useMethod(curM(x)); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
   if (a === 'shoot') { await refreshHave(); openCamera(+b.dataset.slot); }
   if (a === 'view') { if (b.dataset.m && S.cur.am !== b.dataset.m) { S.cur.am = b.dataset.m; useMethod(b.dataset.m); } openViewer(+b.dataset.slot); }
   if (a === 'viewClose') closeViewer();
+  if (a === 'rview') { openRemoteViewer(b.dataset.id, b.dataset.n); return; }
+  if (a === 'editLocked') { sheetLocked(); return; }
   if (a === 'retakePhoto') { const sl = +$('#viewer').dataset.slot; closeViewer(); await refreshHave(); S._have[sl] = false; S._single = true; S._back = S.screen; openCamera(sl); }
   if (a === 'shootOne') { const x = S.cur; x.am = b.dataset.m; useMethod(x.am); await refreshHave(); S._single = true; S._back = S.screen; openCamera(+b.dataset.slot); }
   if (a === 'delAsk') { sheetAsk('¿Eliminar esta foto?', 'La foto se quitará del celular y del Drive. Después puede tomar otra en el mismo lugar.', 'Cancelar', 'Sí, eliminar', 'delPhoto', '#DC2626', '#fff', 40); return; }
