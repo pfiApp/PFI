@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PFI · Protocolo Fotográfico de Inspección</title>
+<meta name="theme-color" content="#0F172A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PFI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --navy: #0F172A; --ink: #0F172A; --muted: #475569; --line: #E2E8F0; --bg: #F3F4F6; --accent: #B91C1C; --accent-dark: #991B1B; --ok: #16A34A; --ok-bg: #DCFCE7; --ok-ink: #166534; --warn-bg: #FEF9C3; --warn-ink: #854D0E; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { overscroll-behavior: none; }
+  button, input { font: inherit; }
+  #app { min-height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; background: var(--bg); }
+  .hdr { background: var(--navy); color: #fff; padding: calc(env(safe-area-inset-top) + 14px) 16px 14px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+  .hdr h1 { margin: 0; font-size: 22px; letter-spacing: .04em; line-height: 1.1; }
+  .hdr .sub { font-size: 12px; color: #CBD5E1; line-height: 1.25; }
+  .logo { width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,.22); }
+  .logo.sm { width: 30px; height: 30px; border-radius: 7px; }
+  .chip { display: flex; align-items: center; gap: 6px; background: #1E293B; border-radius: 14px; padding: 6px 10px; font-size: 12px; font-weight: 600; max-width: 160px; border: 0; color: #BBF7D0; text-align: left; }
+  .chip small { display: block; font-size: 10px; font-weight: 500; color: #CBD5E1; }
+  .back { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff; background: none; border: 0; margin-left: -8px; flex-shrink: 0; }
+  .wrap { padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .card { background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 16px rgba(15,23,42,.08); }
+  .card h2 { margin: 0; font-size: 18px; text-align: center; }
+  label.f { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #334155; }
+  .in { height: 46px; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 0 12px; font-size: 15px; color: var(--ink); background: #F8FAFC; width: 100%; outline: none; }
+  .in:focus { border-color: var(--ink); background: #fff; }
+  .in.bad { border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: minmax(0,1fr) 112px; gap: 8px; }
+  .methods { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .m { height: 60px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 16px; font-weight: 700; }
+  .m span { font-size: 10.5px; font-weight: 500; line-height: 1.2; text-align: center; }
+  .m.on { border: 2px solid var(--accent); background: #FEF2F2; color: var(--accent); }
+  .m.on span { color: #7F1D1D; }
+  .m.soon { border: 1.5px dashed #CBD5E1; background: #F1F5F9; color: #94A3B8; }
+  .dest { border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+  .dest b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--ink); }
+  .btn { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+  .btn.red { background: var(--accent); color: #fff; }
+  .btn.green { background: var(--ok); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid #CBD5E1; }
+  .btn:disabled { background: #E2E8F0; color: #64748B; }
+  .alert { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #991B1B; line-height: 1.35; }
+  .banner { border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-height: 44px; border: 1px solid; text-align: left; width: 100%; background: none; color: inherit; }
+  .banner.y { background: #FEFCE8; border-color: #FDE68A; }
+  .banner.o { background: #FFF7ED; border-color: #FED7AA; }
+  .banner.b { background: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; font-size: 13px; }
+  .banner .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .banner strong { font-size: 13px; }
+  .banner small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+  .mini { height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #C2410C; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .badge { min-width: 46px; height: 40px; padding: 0 6px; border-radius: 10px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .badge.wa { background: var(--warn-bg); color: var(--warn-ink); }
+  .sec-t { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; margin: 4px 0 0; }
+  .sec-t::after { content: ""; flex: 1; height: 1.5px; background: #94A3B8; opacity: .5; }
+  .sec-t a, .sec-t button { order: 2; font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; }
+  .item { background: #fff; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; border: 0; width: 100%; text-align: left; color: inherit; }
+  .item .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .item b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item small { font-size: 12px; color: var(--muted); }
+  .empty { background: #fff; border-radius: 14px; padding: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+  .bar { height: 8px; margin: 10px 8px 0; background: #334155; border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); transition: width .3s; }
+  .sec { background: #fff; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 2px solid transparent; }
+  .sec.cur { border-color: var(--accent); }
+  .sec h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .sec h3 .n { width: 24px; height: 24px; border-radius: 999px; background: #F1F5F9; color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sec h3 .n.ok { background: var(--ok); color: #fff; }
+  .sec h3 .n.cur { background: var(--accent); color: #fff; }
+  .sec h3 em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .slots { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+  .slot { aspect-ratio: 4/3; border-radius: 10px; border: 1.5px dashed #CBD5E1; background: #fff; font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; overflow: hidden; }
+  .slot.next { border: 2px solid var(--accent); background: #FEF2F2; color: var(--accent); }
+  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .foot { position: sticky; bottom: 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: #fff; border-top: 1px solid var(--line); }
+  .count { font-size: 34px; font-weight: 700; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; background: #E2E8F0; border-radius: 12px; padding: 4px; }
+  .seg button { height: 36px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; background: transparent; color: var(--muted); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(15,23,42,.18); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; text-align: right; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+  .grid figure { margin: 0; } .grid img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; display: block; background: #E2E8F0; }
+  .grid figcaption { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ul.chk { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.35; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  .sheet { background: #fff; width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
+  .sheet h3 { margin: 0; font-size: 19px; } .sheet p { margin: 0; font-size: 14px; color: #334155; line-height: 1.45; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .done { flex: 1; background: var(--ok); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; min-height: 100vh; }
+  .done h2 { margin: 0; font-size: 26px; } .done p { margin: 0; font-size: 15px; opacity: .92; }
+  /* Cámara */
+  .cam { position: fixed; inset: 0; background: #000; z-index: 30; display: flex; flex-direction: column; color: #fff; }
+  .cam video, .cam .shot { flex: 1; width: 100%; min-height: 0; object-fit: contain; background: #000; }
+  .cam .top { position: absolute; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; display: flex; align-items: center; gap: 10px; background: linear-gradient(rgba(0,0,0,.7), transparent); }
+  .cam .lbl { flex: 1; font-size: 15px; font-weight: 700; } .cam .lbl small { display: block; font-size: 12px; font-weight: 500; opacity: .8; }
+  .cam .x { width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,.15); border: 0; color: #fff; font-size: 22px; }
+  .cam .guide { position: absolute; inset: 18% 8%; border: 2px dashed rgba(255,255,255,.55); border-radius: 12px; pointer-events: none; }
+  .cam .bot { padding: 16px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; align-items: center; justify-content: center; gap: 14px; background: #000; }
+  .shutter { width: 76px; height: 76px; border-radius: 999px; border: 5px solid #fff; background: var(--accent); }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 90px); transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 40; max-width: 90%; text-align: center; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="filecam" type="file" accept="image/*" capture="environment" class="hide">
+<script>
+'use strict';
+/* ==================== CONFIGURACIÓN (solo el programador) ==================== */
+const APP_VERSION = '1.0.0';            // súbala en cada actualización (y VERSION en sw.js)
+const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
+const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
+const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
+const JPEG_QUALITY = 0.85;
+
+/* Protocolo PT: 5 secciones, 15 fotos. El nombre del archivo sale de aquí. */
+let SECTIONS = [
+  { title: 'General sin intervenir', shots: [['General', 'General sin intervenir']] },
+  { title: 'Uniones sin intervenir', shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' sin intervenir']) },
+  { title: 'Con tinta penetrante',   shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' con tinta penetrante']) },
+  { title: 'Con revelador blanco',   shots: [1,2,3,4].map((n) => ['Unión ' + n, 'Unión ' + n + ' con revelador']) },
+  { title: 'Dictamen y placa',       shots: [['Dictamen', 'Dictamen'], ['Placa', 'Placa']] }
+];
+let SLOTS = [];
+function buildSlots() {
+  SLOTS = []; let i = 0;
+  SECTIONS.forEach((s, si) => s.shots.forEach(([short, long]) => { i++; SLOTS.push({ i, si, short, file: String(i).padStart(2, '0') + ' ' + long }); }));
+}
+buildSlots();
+const TOTAL = () => SLOTS.length;
+const vlt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+
+/* ==================== Utilidades ==================== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad3 = (n) => String(n).replace(/\D/g, '').slice(0, 3).padStart(3, '0');
+const folderName = (x) => x.num + ' ' + x.comp;
+const fmt = (t) => t ? new Date(t).toLocaleString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const ICON = '<svg viewBox="0 0 120 120" class="logo{c}" role="img" aria-label="PFI"><rect width="120" height="120" rx="27" fill="#1B2557"/><path d="M22 40V24h16M98 40V24H82M22 80v16h16M98 80v16H82" fill="none" stroke="#3FA66A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="48" width="48" height="32" rx="7" fill="#fff"/><rect x="50" y="42" width="20" height="8" rx="3" fill="#fff"/><circle cx="60" cy="64" r="10" fill="#2A5BB0"/></svg>';
+const icon = (sm) => ICON.replace('{c}', sm ? ' sm' : '');
+const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+const CAMI = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function toast(msg, ms = 2600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+
+/* ==================== Base de datos local (cajón privado de la app) ==================== */
+const DB = {
+  p: null,
+  open() {
+    return this.p ||= new Promise((ok, ko) => {
+      const r = indexedDB.open('pfi', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('insps', { keyPath: 'uid' });
+        d.createObjectStore('photos', { keyPath: 'key' }).createIndex('uid', 'uid');
+        d.createObjectStore('kv');
+      };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+    });
+  },
+  async tx(store, mode, fn) {
+    const d = await this.open();
+    return new Promise((ok, ko) => { const t = d.transaction(store, mode); const s = t.objectStore(store); const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); });
+  },
+  get: (s, k) => DB.tx(s, 'readonly', (st) => st.get(k)),
+  put: (s, v, k) => DB.tx(s, 'readwrite', (st) => k === undefined ? st.put(v) : st.put(v, k)),
+  del: (s, k) => DB.tx(s, 'readwrite', (st) => st.delete(k)),
+  all: (s) => DB.tx(s, 'readonly', (st) => st.getAll()),
+  byUid: (uid) => DB.tx('photos', 'readonly', (st) => st.index('uid').getAll(uid))
+};
+const kv = { get: (k) => DB.get('kv', k), set: (k, v) => DB.put('kv', v, k) };
+
+/* ==================== Estado ==================== */
+const S = { screen: 'inicio', device: null, insps: [], counts: {}, pending: 0, online: navigator.onLine, syncing: false, lastError: '', config: {}, remoteNums: [], form: { comp: '', num: '', boss: '' }, cur: null, filter: 'todos', q: '', thumbs: {} };
+
+async function loadAll() {
+  S.insps = (await DB.all('insps')).sort((a, b) => b.created - a.created);
+  const photos = await DB.all('photos');
+  S.counts = {}; S.pending = 0;
+  photos.forEach((p) => { S.counts[p.uid] = (S.counts[p.uid] || 0) + 1; if (!p.uploaded) S.pending++; });
+}
+
+/* ==================== Buzón (Apps Script) ==================== */
+async function api(action, data = {}) {
+  if (!API_URL) throw new Error('demo');
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, device: S.device, version: APP_VERSION, ...data }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error del buzón');
+  return j;
+}
+const blobToB64 = (b) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.readAsDataURL(b); });
+
+async function hello() {
+  try {
+    const j = await api('hello', { platform: navigator.userAgent.slice(0, 160) });
+    S.config = j.config || {}; S.remoteNums = j.numbers || [];
+    await kv.set('config', S.config); await kv.set('remoteNums', S.remoteNums);
+    if (Array.isArray(S.config.sections) && S.config.sections.length) { SECTIONS = S.config.sections; buildSlots(); }
+    render();
+  } catch (e) { /* sin señal: se usa lo último guardado */ }
+}
+
+async function sync(manual) {
+  if (S.syncing) return;
+  if (!API_URL) { if (manual) toast('Modo demostración: falta configurar el buzón.'); return; }
+  if (!navigator.onLine) { S.online = false; render(); if (manual) toast('Sin señal. Se subirán solas al volver la conexión.'); return; }
+  S.syncing = true; S.lastError = ''; render();
+  try {
+    const photos = (await DB.all('photos')).filter((p) => !p.uploaded).sort((a, b) => a.takenAt - b.takenAt);
+    for (const p of photos) {
+      const x = await DB.get('insps', p.uid); if (!x) continue;
+      const j = await api('upload', { uid: x.uid, folder: folderName(x), num: x.num, comp: x.comp, method: x.method, boss: x.boss, name: p.file + '.jpg', mime: 'image/jpeg', takenAt: p.takenAt, data: await blobToB64(p.blob) });
+      p.uploaded = true; p.uploadedAt = Date.now(); await DB.put('photos', p);
+      if (j.folder && j.folder !== folderName(x)) { x.serverFolder = j.folder; await DB.put('insps', x); }
+      await loadAll(); render();
+    }
+    for (const x of S.insps.filter((i) => i.status === 'finalizada' && !i.closedSynced)) {
+      if ((await DB.byUid(x.uid)).some((p) => !p.uploaded)) continue;
+      await api('finalize', { uid: x.uid, folder: folderName(x), num: x.num, comp: x.comp, method: x.method, boss: x.boss, created: x.created, finishedAt: x.finishedAt, photos: (S.counts[x.uid] || 0) });
+      x.closedSynced = true; await DB.put('insps', x);
+    }
+    await verify(); await cleanup();
+    S.online = true;
+  } catch (e) { S.lastError = e.message === 'Failed to fetch' ? 'Sin conexión con el Drive' : e.message; S.online = navigator.onLine; }
+  S.syncing = false; await loadAll(); render();
+}
+
+/* Revisa 1 vez al día que el Drive tenga todas las fotos; si falta alguna, la vuelve a subir. */
+async function verify(force, onlyUid) {
+  const last = await kv.get('lastVerify') || 0;
+  if (!force && Date.now() - last < 864e5) return;
+  for (const x of S.insps.filter((i) => i.status === 'finalizada' && (!onlyUid || i.uid === onlyUid))) {
+    const local = await DB.byUid(x.uid); if (!local.some((p) => p.blob)) continue;
+    const j = await api('list', { uid: x.uid });
+    const have = new Set(j.files || []);
+    for (const p of local) if (p.blob && p.uploaded && !have.has(p.file + '.jpg')) { p.uploaded = false; await DB.put('photos', p); }
+  }
+  await kv.set('lastVerify', Date.now());
+}
+/* Borra la copia del celular solo si ya está respaldada y pasaron KEEP_DAYS días. */
+async function cleanup() {
+  const lim = Date.now() - KEEP_DAYS * 864e5;
+  for (const p of await DB.all('photos')) if (p.uploaded && p.blob && p.uploadedAt < lim) { p.blob = null; await DB.put('photos', p); }
+}
+
+/* ==================== Pantallas ==================== */
+function cloudChip() {
+  let t = 'Sincronizado', c = '#BBF7D0';
+  if (!API_URL) { t = 'Modo demostración'; c = '#FDE68A'; }
+  else if (S.syncing) { t = 'Subiendo…'; c = '#FDE68A'; }
+  else if (!S.online) { t = 'Sin conexión'; c = '#FED7AA'; }
+  else if (S.lastError) { t = 'Error al subir'; c = '#FECACA'; }
+  else if (S.pending) { t = S.pending + ' por subir'; c = '#FDE68A'; }
+  return `<button class="chip" data-act="sync" style="color:${c}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg><span><small>Google Drive</small>${t}</span></button>`;
+}
+function badge(x) { const n = S.counts[x.uid] || 0; return `<span class="badge ${x.status === 'finalizada' && n >= TOTAL() ? 'ok' : 'wa'}">#${esc(x.num)}</span>`; }
+function itemRow(x) {
+  const n = S.counts[x.uid] || 0;
+  return `<button class="item" data-act="open" data-uid="${x.uid}">${badge(x)}<span class="t"><b>${esc(x.comp)}</b><small>${esc(x.method)} · ${n}/${TOTAL()} fotos · ${fmt(x.created)}${x.status === 'finalizada' ? '' : ' · en proceso'}</small></span><span style="color:#94A3B8">›</span></button>`;
+}
+
+
+function vBloqueado() {
+  return `<header class="hdr">${icon()}<div><h1>PFI</h1><div class="sub">Protocolo Fotográfico de Inspección</div></div></header>
+  <div class="wrap"><div class="card"><h2>Acceso desactivado</h2><p style="margin:0;text-align:center;color:#475569">Este celular fue desactivado por el administrador. Las fotos guardadas siguen protegidas.</p></div></div>`;
+}
+
+function dupState() {
+  const f = S.form; if (!f.num) return '';
+  const n = pad3(f.num);
+  if (S.insps.some((i) => i.num === n) || S.remoteNums.includes(n)) return n;
+  return '';
+}
+function vInicio() {
+  const f = S.form, dup = dupState();
+  const ready = f.comp.trim() && f.num && f.boss.trim() && !dup;
+  const proc = S.insps.find((i) => i.status !== 'finalizada');
+  const msg = S.config.mensaje ? `<div class="banner b">${esc(S.config.mensaje)}</div>` : '';
+  const upd = S.config.minVersion && vlt(APP_VERSION, S.config.minVersion) ? `<div class="banner b">Hay una actualización. Cierre la app y ábrala de nuevo.</div>` : '';
+  const pend = S.pending ? `<div class="banner o"><span style="color:#C2410C">☁</span><span class="t"><strong style="color:#9A3412">${S.pending} foto${S.pending > 1 ? 's' : ''} por subir</strong><small>${S.online && API_URL ? 'Guardadas en el celular. Subiendo al Drive.' : 'Guardadas en el celular. Se subirán solas al volver la señal. No borre la app.'}</small></span><button class="mini" data-act="sync">${S.syncing ? 'Subiendo…' : 'Subir ahora'}</button></div>` : '';
+  const res = proc ? `<button class="banner y" data-act="open" data-uid="${proc.uid}"><span class="badge wa">#${esc(proc.num)}</span><span class="t"><strong style="color:#854D0E">En proceso · ${S.counts[proc.uid] || 0} de ${TOTAL()}</strong><small>${esc(proc.comp)} · ${esc(proc.method)}</small></span><b style="color:#92400E;font-size:13px">Continuar ›</b></button>` : '';
+  return `<header class="hdr"><div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0">${icon()}<div><h1>PFI</h1><div class="sub">Protocolo Fotográfico de Inspección</div></div></div>${cloudChip()}</header>
+  <div class="wrap">${upd}${msg}${pend}${res}
+  <section class="card"><h2>Nueva inspección</h2>
+    <div class="row2">
+      <label class="f">ID del componente<input class="in" data-f="comp" value="${esc(f.comp)}" placeholder="Ej.: MCN-2179-3-12" autocapitalize="characters"></label>
+      <label class="f">N° identificador<input class="in ${dup ? 'bad' : ''}" data-f="num" value="${esc(f.num)}" inputmode="numeric" placeholder="057" maxlength="3"></label>
+    </div>
+    ${dup ? `<div class="alert"><b>Ya existe un registro con el N° ${dup}.</b> Use otro número.</div>` : ''}
+    <label class="f">Encargado de la inspección<input class="in" data-f="boss" value="${esc(f.boss)}" placeholder="Nombre y apellido" autocomplete="off"></label>
+    <div class="f" style="font-size:12px;font-weight:600;color:#334155">Método de ensayo</div>
+    <div class="methods"><div class="m soon">MT<span>Próximamente</span></div><div class="m on">PT<span>Líquidos penetrantes</span></div><div class="m soon">UT<span>Próximamente</span></div></div>
+    <div class="dest">📁<span>Carpeta de destino<b>${f.num ? pad3(f.num) : '___'} ${esc(f.comp.trim().toUpperCase() || '—')}</b></span></div>
+    <button class="btn red" data-act="start" ${ready ? '' : 'disabled'}>${CAMI}${dup ? 'Cambie el N° identificador' : ready ? 'Iniciar registro fotográfico' : 'Complete los datos para iniciar'}</button>
+  </section>
+  <div class="sec-t">Historial<button data-act="go" data-to="historial">Ver todo</button></div>
+  ${S.insps.length ? S.insps.slice(0, 3).map(itemRow).join('') : '<div class="empty">Aún no hay inspecciones en este celular.</div>'}
+  <p style="text-align:center;font-size:11px;color:#94A3B8;margin:4px 0 0">PFI v${APP_VERSION}</p>
+  </div>`;
+}
+
+async function vComponente() {
+  const x = S.cur; const photos = await DB.byUid(x.uid); const have = {};
+  photos.forEach((p) => { have[p.slot] = p; });
+  const done = photos.length, full = done >= TOTAL(), locked = x.status === 'finalizada';
+  const next = SLOTS.find((s) => !have[s.i]);
+  for (const p of photos) if (p.blob && !S.thumbs[p.key]) S.thumbs[p.key] = URL.createObjectURL(p.blob);
+  const secs = SECTIONS.map((s, si) => {
+    const sl = SLOTS.filter((z) => z.si === si), got = sl.filter((z) => have[z.i]).length, isCur = next && next.si === si;
+    return `<div class="sec ${isCur && !locked ? 'cur' : ''}"><h3><span class="n ${got === sl.length ? 'ok' : isCur ? 'cur' : ''}">${got === sl.length ? '✓' : si + 1}</span>${esc(s.title)}<em>${got} de ${sl.length}</em></h3>
+      <div class="slots">${sl.map((z) => { const p = have[z.i]; const th = p && S.thumbs[p.key];
+        return `<button class="slot ${next && next.i === z.i && !locked ? 'next' : ''}" data-act="shoot" data-slot="${z.i}" ${locked ? 'disabled' : ''}>${th ? `<img src="${th}" alt="${esc(z.short)}">` : p ? '✓' : esc(z.short)}</button>`; }).join('')}</div></div>`;
+  }).join('');
+  return `<header class="hdr" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:6px">
+    <button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><span class="badge ${full ? 'ok' : 'wa'}" style="height:36px">#${esc(x.num)}</span>
+    <div style="flex:1;min-width:0;margin-left:6px"><div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.comp)}</div><div class="sub">${esc(x.method)} · Líquidos penetrantes</div></div>
+    <b style="font-size:22px;color:${full ? '#4ADE80' : '#fff'};margin-right:8px">${done}<span style="font-size:14px;color:#94A3B8">/${TOTAL()}</span></b>${icon(true)}</div>
+    <div class="bar"><div style="width:${Math.round(done / TOTAL() * 100)}%;background:${full ? '#22C55E' : 'var(--accent)'}"></div></div></header>
+  <div class="wrap" style="gap:8px">${locked ? '<div class="banner b">Inspección finalizada: las fotos están bloqueadas.</div>' : full ? '' : '<div class="banner b">Toque un cuadro o el botón rojo para tomar la foto.</div>'}${secs}</div>
+  ${locked ? '' : `<div class="foot">${full ? '<button class="btn green" data-act="go" data-to="revision">→ Avanzar a la siguiente etapa</button>' : `<button class="btn red" data-act="shoot" data-slot="${next.i}">${CAMI}Tomar ${esc(next.short.toLowerCase())} · sección ${next.si + 1}</button>`}</div>`}`;
+}
+
+function vRevision() {
+  const x = S.cur, n = S.counts[x.uid] || 0, full = n >= TOTAL();
+  return `<header class="hdr"><button class="back" data-act="go" data-to="componente" aria-label="Volver">${BACK}</button><div style="flex:1"><h1 style="font-size:20px;letter-spacing:0">Revisión y entrega</h1><div class="sub">#${esc(x.num)} · ${esc(x.comp)} · ${esc(x.method)}</div></div>${icon(true)}</header>
+  <div class="wrap">
+    <button class="banner" data-act="go" data-to="componente" style="background:${full ? '#F0FDF4' : '#FEFCE8'};border-color:${full ? '#BBF7D0' : '#FDE68A'};padding:14px 16px"><span class="t"><strong>Fotos · ${full ? 'Completas' : 'Incompletas'}</strong><small style="text-decoration:underline;font-weight:600;color:var(--ink)">Revisar fotos ›</small></span><span class="count" style="color:${full ? '#166534' : '#854D0E'}">${n} de ${TOTAL()}</span></button>
+    <div class="card" style="gap:10px"><b>🛡 Al finalizar, se da por verificado que:</b><ul class="chk"><li>Las fotos corresponden al componente ${esc(x.comp)}.</li><li>La placa de identificación y el dictamen se leen bien.</li><li>Las fotos están nítidas, con buena luz y sin reflejos.</li></ul></div>
+    <div class="card" style="flex-direction:row;align-items:center;gap:12px;padding:14px 16px">👤<span><small style="color:#475569;font-size:12px">Encargado de la inspección</small><br><b>${esc(x.boss)}</b></span></div>
+  </div>
+  <div class="foot"><button class="btn green" data-act="confirm" ${full ? '' : 'disabled'}>✓ Finalizar inspección</button><p style="margin:6px 0 0;text-align:center;font-size:12px;color:#475569">Se respaldará en Google Drive y en el Historial.</p></div>`;
+}
+function sheetConfirm() {
+  const x = S.cur; const d = document.createElement('div'); d.className = 'sheet-bg'; d.id = 'sheet';
+  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><h3>¿Finalizar la inspección #${esc(x.num)}?</h3><p>Se generará la carpeta <b>${esc(folderName(x))}</b>, que se respaldará automáticamente en Google Drive y quedará registrada en el Historial.<br>Responsable: <b>${esc(x.boss)}</b></p><div class="two"><button class="btn ghost" data-act="closeSheet">Cancelar</button><button class="btn green" data-act="finalize">Sí, finalizar</button></div></div>`;
+  document.body.appendChild(d);
+}
+function vCierre() {
+  const x = S.cur;
+  return `<div class="done"><div style="width:84px;height:84px;border-radius:999px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:44px">✓</div><h2>Carpeta ${esc(x.num)} guardada</h2>
+  <p>${S.online && API_URL ? 'Respaldándose en Google Drive' : 'Guardada en el celular. Abra PFI cuando tenga señal para respaldarla.'}<br>Registrada en el Historial</p><p style="opacity:.75;font-size:13px">Volviendo a Inicio…</p></div>`;
+}
+
+function vHistorial() {
+  const q = S.q.trim().toUpperCase().replace(/^#/, '');
+  const list = S.insps.filter((x) => {
+    const fin = x.status === 'finalizada';
+    if (S.filter === 'fin' && !fin) return false; if (S.filter === 'pend' && fin) return false;
+    if (q && !(x.num === q.padStart(3, '0') || x.comp.toUpperCase().includes(q))) return false; return true;
+  });
+  const nf = S.insps.filter((x) => x.status === 'finalizada').length;
+  return `<header class="hdr"><button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><h1 style="flex:1;font-size:21px;letter-spacing:0">Historial</h1><span class="sub">${S.insps.length} carpetas</span></header>
+  <div class="wrap"><input class="in" type="search" id="q" value="${esc(S.q)}" placeholder="Buscar por ID o N° (ej.: 055)" style="background:#fff">
+  <div class="seg">${[['todos', 'Todos ' + S.insps.length], ['fin', 'Finalizados ' + nf], ['pend', 'Pendientes ' + (S.insps.length - nf)]].map(([k, l]) => `<button class="${S.filter === k ? 'on' : ''}" data-act="filter" data-k="${k}">${l}</button>`).join('')}</div>
+  ${list.length ? list.map(itemRow).join('') : '<div class="empty">Sin resultados.</div>'}</div>`;
+}
+
+async function vCarpeta() {
+  const x = S.cur; const photos = (await DB.byUid(x.uid)).sort((a, b) => a.slot - b.slot);
+  const up = photos.filter((p) => p.uploaded).length, fin = x.status === 'finalizada';
+  for (const p of photos) if (p.blob && !S.thumbs[p.key]) S.thumbs[p.key] = URL.createObjectURL(p.blob);
+  return `<header class="hdr"><button class="back" data-act="go" data-to="historial" aria-label="Volver">${BACK}</button><div style="flex:1"><h1 style="font-size:20px;letter-spacing:0">Carpeta ${esc(x.num)}</h1><div class="sub">${esc(x.serverFolder || folderName(x))}</div></div></header>
+  <div class="wrap"><div class="card"><dl class="kv" style="margin:0">
+    <dt>Estado</dt><dd style="color:${fin ? '#166534' : '#854D0E'}">${fin ? 'Finalizada' : 'En proceso'}</dd>
+    <dt>Método</dt><dd>${esc(x.method)}</dd><dt>Encargado</dt><dd>${esc(x.boss)}</dd>
+    <dt>Inicio</dt><dd>${fmt(x.created)}</dd>${fin ? `<dt>Término</dt><dd>${fmt(x.finishedAt)}</dd>` : ''}
+    <dt>Fotos</dt><dd>${photos.length}/${TOTAL()}</dd><dt>Respaldo en Drive</dt><dd style="color:${up === photos.length && photos.length ? '#166534' : '#C2410C'}">${up}/${photos.length} subidas</dd></dl></div>
+  <div class="grid">${photos.map((p) => `<figure>${S.thumbs[p.key] ? `<img src="${S.thumbs[p.key]}" alt="">` : '<img alt="">'}<figcaption>${esc(p.file)}</figcaption></figure>`).join('')}</div>
+  ${fin ? '' : `<button class="btn red" data-act="go" data-to="componente">Continuar inspección</button>`}
+  ${fin && photos.some((p) => p.blob) ? `<button class="btn ghost" data-act="resend">Volver a respaldar</button><p style="margin:0;text-align:center;font-size:12px;color:#475569">Revisa que el Drive tenga las ${photos.length} fotos y reenvía las que falten desde este celular.</p>` : ''}
+  </div>`;
+}
+
+/* ==================== Cámara ==================== */
+let stream = null, camSlot = null, lastShot = null;
+async function openCamera(slot) {
+  camSlot = SLOTS.find((s) => s.i === slot);
+  const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
+  d.innerHTML = `<video id="vid" playsinline autoplay muted></video><img class="shot hide" id="shot" alt=""><div class="guide" id="guide"></div>
+  <div class="top"><div class="lbl">${esc(SECTIONS[camSlot.si].title)} · ${esc(camSlot.short)}<small>Foto ${camSlot.i} de ${TOTAL()} · gire el celular en horizontal</small></div><button class="x" data-act="camClose" aria-label="Cerrar">✕</button></div>
+  <div class="bot" id="camBot"><button class="shutter" data-act="snap" aria-label="Tomar foto"></button></div>`;
+  document.body.appendChild(d);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
+    $('#vid').srcObject = stream;
+  } catch (e) { closeCamera(); $('#filecam').click(); }
+}
+function closeCamera() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; const c = $('#cam'); if (c) c.remove(); }
+function scaleToJpeg(src, w, h) {
+  const k = Math.min(1, MAX_SIDE / Math.max(w, h)); const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, 'image/jpeg', JPEG_QUALITY));
+}
+async function snap() {
+  const v = $('#vid'); if (!v || !v.videoWidth) return;
+  lastShot = await scaleToJpeg(v, v.videoWidth, v.videoHeight); showReview();
+}
+function showReview() {
+  const img = $('#shot'); img.src = URL.createObjectURL(lastShot); img.classList.remove('hide'); $('#vid').classList.add('hide'); $('#guide').classList.add('hide');
+  const last = SLOTS.filter((s) => s.i !== camSlot.i).every((s) => S._have && S._have[s.i]);
+  $('#camBot').innerHTML = `<button class="btn ghost" style="flex:1;background:transparent;color:#fff;border-color:#fff" data-act="retake">Repetir</button><button class="btn ${last ? 'green' : 'red'}" style="flex:1" data-act="usePhoto">${last ? 'Listo · ' + TOTAL() + '/' + TOTAL() : 'Usar foto'}</button>`;
+}
+function retake() { const img = $('#shot'); img.classList.add('hide'); $('#vid').classList.remove('hide'); $('#guide').classList.remove('hide'); $('#camBot').innerHTML = '<button class="shutter" data-act="snap" aria-label="Tomar foto"></button>'; }
+async function savePhoto(blob, slot) {
+  const x = S.cur; const z = SLOTS.find((s) => s.i === slot);
+  await DB.put('photos', { key: x.uid + ':' + slot, uid: x.uid, slot, file: z.file, blob, takenAt: Date.now(), uploaded: false });
+  delete S.thumbs[x.uid + ':' + slot];
+  await loadAll(); sync();
+}
+async function usePhoto() {
+  await savePhoto(lastShot, camSlot.i); await refreshHave();
+  const next = SLOTS.find((s) => !S._have[s.i]);
+  if (next && stream) { camSlot = next; $('#cam .lbl').innerHTML = `${esc(SECTIONS[next.si].title)} · ${esc(next.short)}<small>Foto ${next.i} de ${TOTAL()} · gire el celular en horizontal</small>`; retake(); }
+  else { closeCamera(); go('componente'); }
+}
+async function refreshHave() { S._have = {}; (await DB.byUid(S.cur.uid)).forEach((p) => { S._have[p.slot] = true; }); }
+$('#filecam').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !camSlot) return;
+  const bmp = await createImageBitmap(f); await savePhoto(await scaleToJpeg(bmp, bmp.width, bmp.height), camSlot.i); go('componente');
+});
+
+/* ==================== Navegación y acciones ==================== */
+async function go(screen) { S.screen = screen; window.scrollTo(0, 0); await render(); }
+async function render() {
+  const app = $('#app');
+  if (S.config.blocked) { app.innerHTML = vBloqueado(); return; }
+  const v = { inicio: vInicio, componente: vComponente, revision: vRevision, cierre: vCierre, historial: vHistorial, carpeta: vCarpeta }[S.screen] || vInicio;
+  const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f || document.activeElement.id : null;
+  const pos = active && document.activeElement.selectionStart;
+  app.innerHTML = await v();
+  if (active) { const el = document.querySelector(`[data-f="${active}"]`) || document.getElementById(active); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+
+document.addEventListener('input', (e) => {
+  const f = e.target.dataset.f;
+  if (f) { S.form[f] = f === 'num' ? e.target.value.replace(/\D/g, '').slice(0, 3) : e.target.value; render(); }
+  if (e.target.id === 'q') { S.q = e.target.value; render(); }
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'go') { if (b.dataset.to === 'componente' || b.dataset.to === 'revision') await refreshHave(); go(b.dataset.to); }
+  if (a === 'sync') sync(true);
+  if (a === 'start') {
+    const f = S.form; if (dupState()) return;
+    const x = { uid: uuid(), num: pad3(f.num), comp: f.comp.trim().toUpperCase(), method: 'PT', boss: f.boss.trim(), created: Date.now(), status: 'proceso', device: S.device };
+    await DB.put('insps', x); S.form = { comp: '', num: '', boss: '' }; S.cur = x; await loadAll(); await refreshHave(); go('componente');
+  }
+  if (a === 'open') { S.cur = S.insps.find((i) => i.uid === b.dataset.uid); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
+  if (a === 'shoot') { await refreshHave(); openCamera(+b.dataset.slot); }
+  if (a === 'snap') snap();
+  if (a === 'retake') retake();
+  if (a === 'usePhoto') usePhoto();
+  if (a === 'camClose') { closeCamera(); go('componente'); }
+  if (a === 'confirm') sheetConfirm();
+  if (a === 'closeSheet') $('#sheet').remove();
+  if (a === 'finalize') {
+    $('#sheet').remove(); const x = S.cur; x.status = 'finalizada'; x.finishedAt = Date.now(); await DB.put('insps', x);
+    await loadAll(); go('cierre'); sync(); setTimeout(() => { if (S.screen === 'cierre') go('inicio'); }, 2800);
+  }
+  if (a === 'filter') { S.filter = b.dataset.k; render(); }
+  if (a === 'resend') {
+    if (!API_URL || !navigator.onLine) { toast('Necesita señal para revisar el Drive.'); return; }
+    toast('Revisando el Drive…');
+    try { await verify(true, S.cur.uid); await loadAll(); await sync(true); toast('Respaldo revisado.'); } catch (err) { toast('No se pudo revisar: ' + err.message); }
+    render();
+  }
+});
+
+window.addEventListener('online', () => { S.online = true; hello(); sync(); });
+window.addEventListener('offline', () => { S.online = false; render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+setInterval(() => sync(), 60000);
+
+/* ==================== Inicio ==================== */
+(async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // pide que el sistema no borre el cajón
+  S.device = await kv.get('device'); if (!S.device) { S.device = uuid(); await kv.set('device', S.device); }
+  S.config = await kv.get('config') || {}; S.remoteNums = await kv.get('remoteNums') || [];
+  if (Array.isArray(S.config.sections) && S.config.sections.length) { SECTIONS = S.config.sections; buildSlots(); }
+  await loadAll(); await render();
+  await hello(); sync();
+})();
+</script>
+</body>
+</html>
