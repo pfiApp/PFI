@@ -1,10 +1,10 @@
 // PFI · Service worker: deja la app disponible sin señal.
 // Al publicar una actualización, cambie VERSION (debe coincidir con APP_VERSION en index.html).
-const VERSION = 'pfi-1.0.1';
+const VERSION = 'pfi-1.0.2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // las subidas al Drive no pasan por aquí
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(e.request, { cache: 'no-cache' }).then((r) => {
       const copy = r.clone();
       caches.open(VERSION).then((c) => c.put(e.request, copy));
       return r;

@@ -107,6 +107,11 @@
   .cam .guide { position: absolute; inset: 18% 8%; border: 2px dashed rgba(255,255,255,.55); border-radius: 12px; pointer-events: none; }
   .cam .bot { padding: 16px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; align-items: center; justify-content: center; gap: 14px; background: #000; }
   .shutter { width: 76px; height: 76px; border-radius: 999px; border: 5px solid #fff; background: var(--accent); }
+  .viewer { position: fixed; inset: 0; background: #000; z-index: 35; display: flex; flex-direction: column; color: #fff; }
+  .viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .viewer .acts { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px); display: flex; justify-content: center; gap: 10px; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+  .pillb { height: 38px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .pillb.r { background: #DC2626; } .pillb.g { background: #16A34A; }
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 90px); transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 40; max-width: 90%; text-align: center; }
   .hide { display: none !important; }
 </style>
@@ -117,7 +122,7 @@
 <script>
 'use strict';
 /* ==================== CONFIGURACIÓN (solo el programador) ==================== */
-const APP_VERSION = '1.0.1';            // súbala en cada actualización (y VERSION en sw.js)
+const APP_VERSION = '1.0.2';            // súbala en cada actualización (y VERSION en sw.js)
 const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
 const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
 const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
@@ -217,10 +222,12 @@ async function sync(manual) {
   if (!navigator.onLine) { S.online = false; render(); if (manual) toast('Sin señal. Se subirán solas al volver la conexión.'); return; }
   S.syncing = true; S.lastError = ''; render();
   try {
+    const rem = (await kv.get('removals')) || [];
+    while (rem.length) { const r = rem[0]; await api('remove', r); rem.shift(); await kv.set('removals', rem); }
     const photos = (await DB.all('photos')).filter((p) => !p.uploaded).sort((a, b) => a.takenAt - b.takenAt);
     for (const p of photos) {
       const x = await DB.get('insps', p.uid); if (!x) continue;
-      const j = await api('upload', { uid: x.uid, folder: folderName(x), num: x.num, comp: x.comp, method: x.method, boss: x.boss, name: p.file + '.jpg', mime: 'image/jpeg', takenAt: p.takenAt, data: await blobToB64(p.blob) });
+      const j = await api('upload', { uid: x.uid, folder: folderName(x), num: x.num, comp: x.comp, method: x.method, boss: x.boss, name: p.file + '.jpg', replace: !!p.replace, mime: 'image/jpeg', takenAt: p.takenAt, data: await blobToB64(p.blob) });
       p.uploaded = true; p.uploadedAt = Date.now(); await DB.put('photos', p);
       if (j.folder && j.folder !== folderName(x)) { x.serverFolder = j.folder; await DB.put('insps', x); }
       await loadAll(); render();
@@ -321,7 +328,7 @@ async function vComponente() {
     const sl = SLOTS.filter((z) => z.si === si), got = sl.filter((z) => have[z.i]).length, isCur = next && next.si === si;
     return `<div class="sec ${isCur && !locked ? 'cur' : ''}"><h3><span class="n ${got === sl.length ? 'ok' : isCur ? 'cur' : ''}">${got === sl.length ? '✓' : si + 1}</span>${esc(s.title)}<em>${got} de ${sl.length}</em></h3>
       <div class="slots">${sl.map((z) => { const p = have[z.i]; const th = p && S.thumbs[p.key];
-        return `<button class="slot ${next && next.i === z.i && !locked ? 'next' : ''}" data-act="shoot" data-slot="${z.i}" ${locked ? 'disabled' : ''}>${th ? `<img src="${th}" alt="${esc(z.short)}">` : p ? '✓' : esc(z.short)}</button>`; }).join('')}</div></div>`;
+        return `<button class="slot ${next && next.i === z.i && !locked ? 'next' : ''}" data-act="${p ? 'view' : 'shoot'}" data-slot="${z.i}" ${locked && !p ? 'disabled' : ''}>${th ? `<img src="${th}" alt="${esc(z.short)}">` : p ? '✓' : esc(z.short)}</button>`; }).join('')}</div></div>`;
   }).join('');
   return `<header class="hdr" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:6px">
     <button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><span class="badge ${full ? 'ok' : 'wa'}" style="height:36px">#${esc(x.num)}</span>
@@ -377,7 +384,7 @@ async function vCarpeta() {
     <dt>Método</dt><dd>${esc(x.method)}</dd><dt>Encargado</dt><dd>${esc(x.boss)}</dd>
     <dt>Inicio</dt><dd>${fmt(x.created)}</dd>${fin ? `<dt>Término</dt><dd>${fmt(x.finishedAt)}</dd>` : ''}
     <dt>Fotos</dt><dd>${photos.length}/${TOTAL()}</dd><dt>Respaldo en Drive</dt><dd style="color:${up === photos.length && photos.length ? '#166534' : '#C2410C'}">${up}/${photos.length} subidas</dd></dl></div>
-  <div class="grid">${photos.map((p) => `<figure>${S.thumbs[p.key] ? `<img src="${S.thumbs[p.key]}" alt="">` : '<img alt="">'}<figcaption>${esc(p.file)}</figcaption></figure>`).join('')}</div>
+  <div class="grid">${photos.map((p) => `<figure data-act="view" data-slot="${p.slot}">${S.thumbs[p.key] ? `<img src="${S.thumbs[p.key]}" alt="">` : '<img alt="">'}<figcaption>${esc(p.file)}</figcaption></figure>`).join('')}</div>
   ${fin ? '' : `<button class="btn red" data-act="go" data-to="componente">Continuar inspección</button>`}
   ${fin && photos.some((p) => p.blob) ? `<button class="btn ghost" data-act="resend">Volver a respaldar</button><p style="margin:0;text-align:center;font-size:12px;color:#475569">Revisa que el Drive tenga las ${photos.length} fotos y reenvía las que falten desde este celular.</p>` : ''}
   </div>`;
@@ -415,13 +422,15 @@ function showReview() {
 function retake() { const img = $('#shot'); img.classList.add('hide'); $('#vid').classList.remove('hide'); $('#guide').classList.remove('hide'); $('#camBot').innerHTML = '<button class="shutter" data-act="snap" aria-label="Tomar foto"></button>'; }
 async function savePhoto(blob, slot) {
   const x = S.cur; const z = SLOTS.find((s) => s.i === slot);
-  await DB.put('photos', { key: x.uid + ':' + slot, uid: x.uid, slot, file: z.file, blob, takenAt: Date.now(), uploaded: false });
+  const old = await DB.get('photos', x.uid + ':' + slot);
+  await DB.put('photos', { key: x.uid + ':' + slot, uid: x.uid, slot, file: z.file, blob, takenAt: Date.now(), uploaded: false, replace: !!(old && old.uploaded) || !!(old && old.replace) });
   delete S.thumbs[x.uid + ':' + slot];
   await loadAll(); sync();
 }
 async function usePhoto() {
   await savePhoto(lastShot, camSlot.i); await refreshHave();
   const next = SLOTS.find((s) => !S._have[s.i]);
+  if (S._single) { S._single = false; closeCamera(); go('componente'); return; }
   if (next && stream) { camSlot = next; $('#cam .lbl').innerHTML = `${esc(SECTIONS[next.si].title)} · ${esc(next.short)}<small>Foto ${next.i} de ${TOTAL()} · gire el celular en horizontal</small>`; retake(); }
   else { closeCamera(); go('componente'); }
 }
@@ -430,6 +439,19 @@ $('#filecam').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !camSlot) return;
   const bmp = await createImageBitmap(f); await savePhoto(await scaleToJpeg(bmp, bmp.width, bmp.height), camSlot.i); go('componente');
 });
+
+/* ==================== Ver una foto tomada ==================== */
+async function openViewer(slot) {
+  const x = S.cur, p = await DB.get('photos', x.uid + ':' + slot); if (!p) return;
+  const z = SLOTS.find((s) => s.i === slot), locked = x.status === 'finalizada';
+  const url = p.blob ? URL.createObjectURL(p.blob) : '';
+  const d = document.createElement('div'); d.className = 'viewer'; d.id = 'viewer'; d.dataset.slot = slot;
+  d.innerHTML = `${url ? `<img src="${url}" alt="">` : '<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#94A3B8">La copia del celular ya se borró (está en el Drive).</div>'}
+  <div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.7),transparent)"><div style="flex:1;font-size:15px;font-weight:700">${esc(SECTIONS[z.si].title)} · ${esc(z.short)}<small style="display:block;font-size:12px;font-weight:500;opacity:.8">Foto ${z.i} de ${TOTAL()} · ${p.uploaded ? 'respaldada en Drive' : 'por subir'}</small></div><button data-act="viewClose" aria-label="Cerrar" style="width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px">✕</button></div>
+  ${locked ? '' : `<div class="acts"><button class="pillb r" data-act="delPhoto">🗑 Eliminar</button><button class="pillb g" data-act="retakePhoto">📷 Tomar de nuevo</button></div>`}`;
+  document.body.appendChild(d);
+}
+function closeViewer() { const v = $('#viewer'); if (v) v.remove(); }
 
 /* ==================== Aviso para instalar ==================== */
 let installEvt = null;
@@ -494,10 +516,19 @@ document.addEventListener('click', async (e) => {
   }
   if (a === 'open') { S.cur = S.insps.find((i) => i.uid === b.dataset.uid); await refreshHave(); go(S.cur.status === 'finalizada' ? 'carpeta' : 'componente'); }
   if (a === 'shoot') { await refreshHave(); openCamera(+b.dataset.slot); }
+  if (a === 'view') openViewer(+b.dataset.slot);
+  if (a === 'viewClose') closeViewer();
+  if (a === 'retakePhoto') { const sl = +$('#viewer').dataset.slot; closeViewer(); await refreshHave(); S._have[sl] = false; S._single = true; openCamera(sl); }
+  if (a === 'delPhoto') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Eliminar? Toque otra vez'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '🗑 Eliminar'; } }, 3000); return; }
+    const sl = +$('#viewer').dataset.slot, x = S.cur, key = x.uid + ':' + sl, p = await DB.get('photos', key);
+    if (p && (p.uploaded || p.replace)) { const rem = (await kv.get('removals')) || []; rem.push({ uid: x.uid, name: p.file + '.jpg' }); await kv.set('removals', rem); }
+    await DB.del('photos', key); delete S.thumbs[key]; closeViewer(); await loadAll(); await refreshHave(); render(); toast('Foto eliminada'); sync();
+  }
   if (a === 'snap') snap();
   if (a === 'retake') retake();
   if (a === 'usePhoto') usePhoto();
-  if (a === 'camClose') { closeCamera(); go('componente'); }
+  if (a === 'camClose') { S._single = false; closeCamera(); go('componente'); }
   if (a === 'confirm') sheetConfirm();
   if (a === 'closeSheet') $('#sheet').remove();
   if (a === 'finalize') {
