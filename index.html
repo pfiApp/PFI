@@ -124,7 +124,7 @@
 <script>
 'use strict';
 /* ==================== CONFIGURACIÓN (solo el programador) ==================== */
-const APP_VERSION = '1.0.4';            // súbala en cada actualización (y VERSION en sw.js)
+const APP_VERSION = '1.0.5';            // súbala en cada actualización (y VERSION en sw.js)
 const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
 const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
 const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
@@ -220,12 +220,28 @@ async function photoB64(p) {
 async function hello() {
   try {
     const j = await api('hello', { platform: navigator.userAgent.slice(0, 160) });
-    S.config = j.config || {}; S.remoteNums = j.numbers || [];
+    S.config = j.config || {}; S.remoteNums = j.numbers || []; S.lastHello = Date.now();
+    if (Array.isArray(j.uids)) await dropDeleted(j.uids);
     await kv.set('config', S.config); await kv.set('remoteNums', S.remoteNums);
     if (Array.isArray(S.config.sections) && S.config.sections.length) { SECTIONS = S.config.sections; buildSlots(); }
     render();
     S.lastError = '';
   } catch (e) { if (API_URL && navigator.onLine) { S.lastError = 'Sin conexión con el Drive'; render(); } /* sin señal: se usa lo último guardado */ }
+}
+
+/* Inspecciones eliminadas desde el Setup: se quitan también del historial del celular.
+   Solo las que ya estaban en el Drive y no tienen fotos pendientes por subir. */
+async function dropDeleted(uids) {
+  const live = new Set(uids); let n = 0;
+  for (const x of await DB.all('insps')) {
+    if (live.has(x.uid)) continue;
+    const ph = await DB.byUid(x.uid);
+    if (!ph.some((p) => p.uploaded) || ph.some((p) => !p.uploaded && !p.broken)) continue;
+    for (const p of ph) await DB.del('photos', p.key);
+    await DB.del('insps', x.uid); n++;
+    if (S.cur && S.cur.uid === x.uid) { S.cur = null; S.screen = 'inicio'; }
+  }
+  if (n) await loadAll();
 }
 
 async function sync(manual) {
@@ -598,7 +614,7 @@ document.addEventListener('click', async (e) => {
 
 window.addEventListener('online', () => { S.online = true; hello(); sync(); });
 window.addEventListener('offline', () => { S.online = false; render(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (navigator.onLine && Date.now() - (S.lastHello || 0) > 5 * 60000) hello(); sync(); });
 setInterval(() => sync(), 60000);
 
 /* ==================== Inicio ==================== */
