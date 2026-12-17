@@ -340,7 +340,10 @@ function load() {
   if (DEMO) { D = demoData(); render(); return; }
   const fail = (m) => { document.getElementById('main').innerHTML = '<div class="card" style="margin:24px"><h2>No se pudo cargar el Setup</h2><p>' + esc(m) + '</p><button class="b" onclick="load()">Reintentar</button></div>'; };
   call('getDashboard').then((d) => {
-    try { D = typeof d === 'string' ? JSON.parse(d) : d; if (!D) throw new Error('El buzón no envió datos. Revise que pegó el Código.gs nuevo y publicó con "Nueva versión".'); render(); }
+    try { D = typeof d === 'string' ? JSON.parse(d) : d; if (!D) throw new Error('El buzón no envió datos. Revise que pegó el Código.gs nuevo y publicó con "Nueva versión".');
+      /* El servidor envía las fechas como texto: aquí pasan a número para poder compararlas y calcular periodos. */
+      (D.insps || []).forEach((i) => { const n = (v) => (typeof v === 'number' ? v : v ? (new Date(v).getTime() || 0) : 0); i.created = n(i.created); i.finished = n(i.finished); });
+      render(); }
     catch (e) { console.error(e); fail(e.message); }
   }).catch((e) => { if (AUTH) fail(e.message); });
 }
