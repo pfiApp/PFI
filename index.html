@@ -37,13 +37,19 @@
   .in:focus { border-color: var(--ink); background: #fff; }
   .in.bad { border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: minmax(0,1fr) 112px; gap: 8px; }
-  .methods { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-  .m { height: 60px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 16px; font-weight: 700; }
+  .methods { display: grid; grid-template-columns: 1fr 1fr 1fr 1.35fr; gap: 4px; background: #F1F5F9; border-radius: 12px; padding: 4px; }
+  .m { height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
   .m span { font-size: 10.5px; font-weight: 500; line-height: 1.2; text-align: center; }
-  .m.on { border: 2px solid var(--accent); background: #FEF2F2; color: var(--accent); }
+  .m.on { border: 0; background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.18), inset 0 0 0 1.5px var(--accent); }
   .m.on span { color: #7F1D1D; }
   .m.soon { border: 1.5px dashed #CBD5E1; background: #F1F5F9; color: #94A3B8; }
-  .m { font-family: inherit; cursor: pointer; } .m.off { border: 1.5px solid #CBD5E1; background: #fff; color: #334155; } .m.off span { color: #64748B; }
+  .m { font-family: inherit; cursor: pointer; } .m.off { border: 0; background: transparent; color: #475569; } .m:disabled { opacity: .4; }
+  .nm { display: inline-flex; align-items: center; margin-left: 6px; border: 1px solid #CBD5E1; border-radius: 8px; height: 28px; overflow: hidden; background: #fff; flex-shrink: 0; }
+  .nm button { width: 28px; height: 28px; border: 0; padding: 0; background: #F8FAFC; color: #0F172A; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .nm button:disabled { color: #CBD5E1; }
+  .nm span { min-width: 26px; text-align: center; font-size: 13px; font-weight: 800; color: #0F172A; border-left: 1px solid #E2E8F0; border-right: 1px solid #E2E8F0; line-height: 28px; }
+  .sec h3 .st { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec h3 .st + em { margin-left: 0; white-space: nowrap; } .m.off span { color: #64748B; }
   .dest { border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
   .dest b { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--ink); }
   .btn { height: 52px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
@@ -122,7 +128,8 @@
   .grid figure.edit img { outline: 2px solid #FB923C; outline-offset: -2px; } .hbtn.g { background: transparent; border: 1.5px solid #475569; color: #fff; width: 36px; padding: 0; justify-content: center; }
   .rbanner { border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; border: 1.5px solid; }
   .rbanner b { font-size: 15px; } .rbanner small { font-size: 12px; display: block; }
-  .sheet h3 { margin: 0; font-size: 19px; } .sheet p { margin: 0; font-size: 14px; color: #334155; line-height: 1.45; }
+  .sheet h3 { margin: 0; font-size: 19px; }
+  .spin { width: 34px; height: 34px; border-radius: 999px; border: 4px solid #E2E8F0; border-top-color: var(--accent); animation: spin 0.9s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } .sheet p { margin: 0; font-size: 14px; color: #334155; line-height: 1.45; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .done { flex: 1; background: var(--ok); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; min-height: 100vh; }
   .done h2 { margin: 0; font-size: 26px; } .done p { margin: 0; font-size: 15px; opacity: .92; }
@@ -134,6 +141,11 @@
   .cam .x { width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,.15); border: 0; color: #fff; font-size: 22px; }
   .cam .guide { position: absolute; inset: 18% 8%; border: 2px dashed rgba(255,255,255,.55); border-radius: 12px; pointer-events: none; }
   .cam .bot { padding: 16px 16px calc(env(safe-area-inset-bottom) + 18px); display: flex; align-items: center; justify-content: center; gap: 14px; background: #000; }
+  .cam .rot { position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px; text-align: center; background: rgba(15,23,42,.9); }
+  .cam .rot b { font-size: 22px; } .cam .rot span { font-size: 14px; color: #CBD5E1; line-height: 1.4; max-width: 300px; } .cam .rot em { font-style: normal; color: #FACC15; font-weight: 700; }
+  .cam .rot svg { transform: rotate(-35deg); }
+  .cam.vert .rot { display: flex; } .cam .top { z-index: 2; } .cam.vert .shutter { background: #475569; border-color: #94A3B8; opacity: .6; pointer-events: none; }
+  @media (orientation: landscape) { .cam video, .cam .shot { object-fit: cover; } .cam .bot { position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; flex-direction: column; justify-content: center; width: 120px; padding: 12px calc(env(safe-area-inset-right) + 14px) 12px 8px; background: transparent; } .cam .bot .btn { flex: 0 0 auto !important; width: 100%; height: 48px; font-size: 14px; } .cam .guide { inset: 18% 130px 8% 4%; } .cam .top { right: 0; } }
   .shutter { width: 76px; height: 76px; border-radius: 999px; border: 5px solid #fff; background: var(--accent); }
   .viewer { position: fixed; inset: 0; background: #000; z-index: 35; display: flex; flex-direction: column; color: #fff; }
   .viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; touch-action: none; transform-origin: center center; will-change: transform; }
@@ -150,7 +162,7 @@
 <script>
 'use strict';
 /* ==================== CONFIGURACIÓN (solo el programador) ==================== */
-const APP_VERSION = '2.1.1';            // súbala en cada actualización (y VERSION en sw.js)
+const APP_VERSION = '2.5.0';            // súbala en cada actualización (y VERSION en sw.js)
 const API_URL = 'https://script.google.com/macros/s/AKfycbyN3lTpT-lRRA9LVs-9Mex5a-h4uJOmqAgj6Gc5cOjhTmRZXXHqokD7CA8CBzA7_eg/exec';                     // URL del buzón Apps Script (termina en /exec). Vacío = modo demostración.
 const KEEP_DAYS = 30;                   // días que el celular guarda su copia después de respaldar
 const MAX_SIDE = 2000;                  // lado mayor de cada foto en píxeles (≈1–2 MB)
@@ -167,18 +179,31 @@ const PROTO = {
   // PT: 15 fotos
   PT: [GENERAL, UNIONES, { title: 'Con tinta penetrante', shots: U4('con tinta penetrante') }, { title: 'Con revelador blanco', shots: U4('con revelador') }, CIERRE],
   // UT: 12 fotos
-  UT: [GENERAL, UNIONES, { title: 'Equipo calibrado', shots: [['Pantalla', 'Pantalla equipo calibrado']] }, { title: 'Inspección con palpador', shots: U4('con palpador') }, CIERRE]
+  UT: [GENERAL, UNIONES, { title: 'Equipo calibrado', shots: [['Pantalla', 'Pantalla equipo calibrado']] }, { title: 'Inspección con palpador', shots: U4('con palpador') }, CIERRE],
+  // REPORT: provisorio (las fotos aún no están definidas)
+  REPORT: [GENERAL, { title: 'Fotos del reporte', shots: [1,2,3,4].map((n) => ['Foto ' + n, 'Foto ' + n + ' reporte']) }, CIERRE]
 };
-const METHOD_NAME = { MT: 'Partículas magnéticas', PT: 'Líquidos penetrantes', UT: 'Ultrasonido' };
-const totalOf = (m) => String(m || 'PT').split('+').reduce((t, k) => t + (PROTO[k] || PROTO.PT).reduce((a, s) => a + s.shots.length, 0), 0);
+/* Cantidad de fotos por sección: las secciones de 4 o más fotos (uniones) se ajustan de 4 a 15.
+   General, equipo calibrado, dictamen y placa no cambian. Se guarda en cada inspección (x.qty). */
+const QMIN = 4, QMAX = 15;
+const adj = (s) => s.shots.length >= QMIN;
+const qtyOf = (x, m, si, s) => (x && x.qty && x.qty[m] && x.qty[m][si]) || s.shots.length;
+function shotsOf(s, n) {
+  const out = s.shots.slice(0, n), [s1, l1] = s.shots[0], num = /\d+/.test(s1);
+  for (let k = out.length + 1; k <= n; k++) out.push(num ? [s1.replace(/\d+/, k), l1.replace(/\d+/, k)] : [s1 + ' ' + k, l1 + ' ' + k]);
+  return out;
+}
+const protoOf = (x, m) => (PROTO[m] || PROTO.PT).map((s, si) => adj(s) ? Object.assign({}, s, { adj: true, shots: shotsOf(s, qtyOf(x, m, si, s)) }) : s);
+const METHOD_NAME = { MT: 'Partículas magnéticas', PT: 'Líquidos penetrantes', UT: 'Ultrasonido', REPORT: '' };
+const totalOf = (m, x) => String(m || 'PT').split('+').reduce((t, k) => t + protoOf(x, k).reduce((a, s) => a + s.shots.length, 0), 0);
 /* Una inspección puede tener 1 o 2 métodos (ej.: MT + UT). */
-const ORDER = ['MT', 'PT', 'UT'];
+const ORDER = ['MT', 'PT', 'UT', 'REPORT'];
 const mlist = (x) => x.methods || String(x.method || 'PT').split('+');
 const mlabel = (x) => mlist(x).join(' + ');
 const pm = (p, x) => p.m || mlist(x)[0];
 const keyOf = (x, m, slot) => x.v2 ? x.uid + ':' + m + ':' + slot : x.uid + ':' + slot;
 const mcount = (x, m) => S.mc[x.uid + ':' + m] || 0;
-const missing = (x) => mlist(x).map((m) => [m, totalOf(m) - mcount(x, m)]).filter(([, n]) => n > 0);
+const missing = (x) => mlist(x).map((m) => [m, totalOf(m, x) - mcount(x, m)]).filter(([, n]) => n > 0);
 const curM = (x) => x.am || mlist(x)[0];
 const PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const resSeg = (r) => `<div class="res" role="radiogroup" aria-label="Resultado">${['Aprobado', 'Rechazado', 'Pendiente'].map((k) => `<button role="radio" aria-checked="${r === k}" class="${r === k ? k : ''}" data-act="result" data-r="${k}">${k}</button>`).join('')}</div>`;
@@ -186,11 +211,12 @@ function applySections(sec) {
   if (Array.isArray(sec) && sec.length) PROTO.PT = sec;
   else if (sec && typeof sec === 'object') Object.keys(sec).forEach((k) => { if (Array.isArray(sec[k]) && sec[k].length) PROTO[k] = sec[k]; });
 }
-let SECTIONS = PROTO.PT, SLOTS = [], CUR_M = 'PT';
-function useMethod(m) { m = PROTO[m] ? m : 'PT'; if (m === CUR_M && SLOTS.length) return; CUR_M = m; SECTIONS = PROTO[m]; buildSlots(); }
+let SECTIONS = PROTO.PT, SLOTS = [], CUR_M = 'PT', CUR_X = null;
+function useMethod(m) { m = PROTO[m] ? m : 'PT'; CUR_M = m; CUR_X = S.cur; SECTIONS = protoOf(CUR_X, m); buildSlots(); }
 function buildSlots() {
   SLOTS = []; let i = 0;
-  SECTIONS.forEach((s, si) => s.shots.forEach(([short, long]) => { i++; SLOTS.push({ i, si, short, file: String(i).padStart(2, '0') + ' ' + long }); }));
+  const v3 = CUR_X && CUR_X.v3; // v3: cada cuadro tiene un número fijo (sección×100 + cuadro), así las fotos no se mueven al cambiar cantidades
+  SECTIONS.forEach((s, si) => s.shots.forEach(([short, long], k) => { i++; SLOTS.push({ i: v3 ? (si + 1) * 100 + k + 1 : i, n: i, si, short, file: String(i).padStart(2, '0') + ' ' + long }); }));
 }
 buildSlots();
 const TOTAL = () => SLOTS.length;
@@ -259,6 +285,18 @@ async function api(action, data = {}) {
   if (!j.ok) throw new Error(j.error || 'Error del buzón');
   return j;
 }
+/* Bitácora invisible: anota cada paso de la inspección y la envía al Drive cuando hay señal. No se muestra en la app. */
+const sha256 = async (buf) => { try { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
+const evId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function logEv(uid, ev, x = {}) { try { const q = (await kv.get('evlog')) || []; q.push(Object.assign({ id: evId(), uid, t: Date.now(), ev }, x)); await kv.set('evlog', q.slice(-5000)); } catch (e) { /* la bitácora nunca detiene la app */ } }
+async function flushEv() {
+  for (let n = 0; n < 10; n++) { const q = (await kv.get('evlog')) || []; if (!q.length) return; const batch = q.slice(0, 200); await api('events', { events: batch }); const cur = (await kv.get('evlog')) || []; await kv.set('evlog', cur.slice(batch.length)); }
+}
+/* Errores de la app: se anotan y se envían al Setup (sección Actualizaciones). */
+async function logErr(tipo, sev, msg, tech) { try { const q = (await kv.get('errlog')) || []; q.push({ id: evId(), t: Date.now(), tipo, sev, msg, tech: String(tech || '').slice(0, 300), screen: S.screen || '', insp: S.cur ? S.cur.num : '' }); await kv.set('errlog', q.slice(-100)); } catch (e) {} }
+async function flushErr() { const q = (await kv.get('errlog')) || []; if (!q.length) return; await api('errors', { errors: q }); const cur = (await kv.get('errlog')) || []; await kv.set('errlog', cur.slice(q.length)); }
+window.addEventListener('error', (e) => { logErr('Error interno', 'Baja', 'Error inesperado en la app', (e.message || '') + ' · ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', (e) => { const m = String(e.reason && e.reason.message || e.reason || ''); if (/Failed to fetch|abort|demo/i.test(m)) return; logErr('Error interno', 'Baja', 'Error inesperado en la app', m); });
 /* Las fotos se guardan como bytes (ArrayBuffer): en iPhone es más seguro que guardar Blob. */
 const photoBlob = (p) => p.buf ? new Blob([p.buf], { type: 'image/jpeg' }) : (p.blob || null);
 const hasImg = (p) => !!((p.buf && p.buf.byteLength > 1000) || (p.blob && p.blob.size > 1000));
@@ -272,7 +310,7 @@ async function photoB64(p) {
 
 async function hello() {
   try {
-    const j = await api('hello', { platform: navigator.userAgent.slice(0, 160) });
+    const j = await api('hello', { platform: navigator.userAgent.slice(0, 160), model: await devModel() });
     S.config = j.config || {}; S.remoteNums = j.numbers || []; S.lastHello = Date.now();
     if (Array.isArray(j.uids)) await dropDeleted(j.uids);
     if (Array.isArray(j.insps)) { S.remote = j.insps; await kv.set('remoteInsps', S.remote); }
@@ -280,6 +318,7 @@ async function hello() {
     if (S.config.sections) { applySections(S.config.sections); CUR_M = ''; if (S.cur) useMethod(curM(S.cur)); }
     render();
     S.lastError = '';
+    showAviso();
   } catch (e) { if (API_URL && navigator.onLine) { S.lastError = 'Sin conexión con el Drive'; render(); } /* sin señal: se usa lo último guardado */ }
 }
 
@@ -318,9 +357,9 @@ async function sync(manual) {
       try { data = await photoB64(p); } catch (e) { p.broken = true; await DB.put('photos', p); return; }
       try {
         const j = await api('upload', { uid: x.uid, folder: folderName(x), num: x.num, comp: x.comp, method: x.method, boss: x.boss, name: p.file + '.jpg', sub: p.sub || '', editing: !!x.editing, replace: !!p.replace, mime: 'image/jpeg', takenAt: p.takenAt, data });
-        p.uploaded = true; p.uploadedAt = Date.now(); await DB.put('photos', p);
+        p.uploaded = true; p.uploadedAt = Date.now(); await DB.put('photos', p); logEv(x.uid, 'up', { m: p.m, slot: p.slot, driveHash: j.hash || '' });
         if (j.folder && j.folder !== folderName(x)) { x.serverFolder = j.folder; await DB.put('insps', x); }
-      } catch (e) { fails++; lastErr = e.name === 'AbortError' ? 'La subida tardó demasiado' : e.message; }
+      } catch (e) { fails++; lastErr = e.name === 'AbortError' ? 'La subida tardó demasiado' : e.message; if (!p.failLogged) { p.failLogged = true; await DB.put('photos', p); logEv(x.uid, 'upfail', { m: p.m, slot: p.slot }); if (navigator.onLine && lastErr !== 'Failed to fetch') logErr('Subida de fotos', 'Alta', 'La foto no se pudo subir a Drive', lastErr); } }
       await loadAll(); render();
     };
     const queue = photos.slice();
@@ -334,6 +373,7 @@ async function sync(manual) {
     await verify(); await cleanup();
     S.online = true;
   } catch (e) { S.lastError = e.message === 'Failed to fetch' ? 'Sin conexión con el Drive' : e.message; S.online = navigator.onLine; }
+  try { if (navigator.onLine) { await flushEv(); await flushErr(); } } catch (e) { /* se reintenta en la próxima sincronización */ }
   S.syncing = false; await loadAll(); render();
 }
 
@@ -368,6 +408,8 @@ function cloudChip() {
 }
 function updateCloud() { const c = document.querySelector('.chip'); if (c) c.outerHTML = cloudChip(); }
 /* Historial compartido: lo de este celular + lo que el Drive registra de los demás celulares. */
+/* Pendiente = le falta algo: fotos (en proceso) o resultado (finalizada con resultado Pendiente). */
+const isPend = (x) => x.status !== 'finalizada' || (x.result || 'Pendiente') === 'Pendiente';
 const cnt = (x) => x.remote ? x.photosN : (S.counts[x.uid] || 0);
 function allInsps() {
   const mine = new Set(S.insps.map((i) => i.uid));
@@ -376,16 +418,17 @@ function allInsps() {
     status: r.status === 'Finalizada' ? 'finalizada' : 'proceso', remote: true, photosN: r.photos || 0, url: r.url, serverFolder: r.folder, result: r.result || '' }));
   return S.insps.concat(others).sort((a, b) => (b.created || 0) - (a.created || 0));
 }
-function badge(x) { return `<span class="badge ${x.status === 'finalizada' ? 'ok' : 'wa'}">#${esc(x.num)}</span>`; }
+function badge(x) { return `<span class="badge ${isPend(x) ? 'wa' : 'ok'}">#${esc(x.num)}</span>`; }
 function itemRow(x) {
-  const n = cnt(x), fin = x.status === 'finalizada', tot = totalOf(x.method);
+  const n = cnt(x), fin = x.status === 'finalizada', tot = totalOf(x.method, x);
   const tags = mlist(x).map((m) => `<span class="mtag">${esc(m)}</span>`).join(' ');
   let line;
-  if (fin) line = `<small>${n}/${tot} fotos · ${fmt(x.finishedAt || x.created)}${x.remote ? ' · otro celular' : ''}</small>`;
+  if (fin) line = `<small>${x.remote && n > tot ? n : n + '/' + tot} fotos · ${fmt(x.finishedAt || x.created)}${x.remote ? ' · otro celular' : ''}</small>`;
   else { const miss = x.remote ? [['', tot - n]] : missing(x); const t = miss.map(([m, k]) => `${k} foto${k > 1 ? 's' : ''}${m && mlist(x).length > 1 ? ' de ' + m : ''}`).join(' y ');
     line = `<small class="warn">⚠ ${t ? 'Faltan ' + t : 'Fotos completas · falta finalizar'}${x.remote ? ' · otro celular' : ''}</small>`; }
-  const pill = fin && x.result ? `<span class="pill ${esc(x.result)}">${esc(x.result)}</span>` : '';
-  return `<button class="item ${fin ? '' : 'pend'}" data-act="open" data-uid="${x.uid}">${badge(x)}<span class="t"><span style="display:flex;align-items:center;gap:6px;min-width:0"><b>${esc(x.comp)}</b>${tags}</span>${line}</span>${pill}<span style="color:#94A3B8">›</span></button>`;
+  if (fin && isPend(x)) line = `<small class="warn">⚠ Falta definir el resultado${x.remote ? ' · otro celular' : ''}</small>`;
+  const pill = fin && !isPend(x) ? `<span class="pill ${esc(x.result)}">${esc(x.result)}</span>` : '';
+  return `<button class="item ${isPend(x) ? 'pend' : ''}" data-act="open" data-uid="${x.uid}">${badge(x)}<span class="t"><span style="display:flex;align-items:center;gap:6px;min-width:0"><b>${esc(x.comp)}</b>${tags}</span>${line}</span>${pill}<span style="color:#94A3B8">›</span></button>`;
 }
 
 
@@ -405,9 +448,9 @@ function vInicio() {
   const ready = f.comp.trim() && f.num && f.boss.trim() && f.methods.length && !dup;
   const proc = S.insps.find((i) => i.status !== 'finalizada');
   const msg = S.config.mensaje ? `<div class="banner b">${esc(S.config.mensaje)}</div>` : '';
-  const upd = S.config.minVersion && vlt(APP_VERSION, S.config.minVersion) ? `<div class="banner b">Hay una actualización. Cierre la app y ábrala de nuevo.</div>` : '';
+  const upd = '';
   const pend = S.pending ? `<div class="banner o"><span style="color:#C2410C">☁</span><span class="t"><strong style="color:#9A3412">${S.pending} foto${S.pending > 1 ? 's' : ''} por subir</strong><small>${S.online && API_URL ? 'Guardadas en el celular. Subiendo al Drive.' : 'Guardadas en el celular. Se subirán solas al volver la señal. No borre la app.'}</small></span><button class="mini" data-act="sync">${S.syncing ? 'Subiendo…' : 'Subir ahora'}</button></div>` : '';
-  const res = proc ? `<button class="banner y" data-act="open" data-uid="${proc.uid}"><span class="badge wa">#${esc(proc.num)}</span><span class="t"><strong style="color:#854D0E">En proceso · ${S.counts[proc.uid] || 0} de ${totalOf(proc.method)}</strong><small>${esc(proc.comp)} · ${esc(mlabel(proc))}</small></span><b style="color:#92400E;font-size:13px">Continuar ›</b></button>` : '';
+  const res = proc ? `<button class="banner y" data-act="open" data-uid="${proc.uid}"><span class="badge wa">#${esc(proc.num)}</span><span class="t"><strong style="color:#854D0E">En proceso · ${S.counts[proc.uid] || 0} de ${totalOf(proc.method, proc)}</strong><small>${esc(proc.comp)} · ${esc(mlabel(proc))}</small></span><b style="color:#92400E;font-size:13px">Continuar ›</b></button>` : '';
   return `<header class="hdr"><div style="flex:1;display:flex;align-items:center;gap:10px;min-width:0">${icon()}<div><h1>PFI</h1><div class="sub">Protocolo Fotográfico de Inspección</div></div></div>${cloudChip()}</header>
   <div class="wrap">${upd}${msg}${pend}${res}
   <section class="card"><h2>Nueva inspección</h2>
@@ -418,7 +461,7 @@ function vInicio() {
     <div id="dupBox">${dup ? `<div class="alert"><b>Ya existe un registro con el N° ${dup}.</b> Use otro número.</div>` : ''}</div>
     <label class="f">Encargado de la inspección<input class="in" data-f="boss" value="${esc(f.boss)}" placeholder="Nombre y apellido" autocomplete="off"></label>
     <div class="f" style="font-size:12px;font-weight:600;color:#334155">Métodos de ensayo <span style="font-weight:500;color:#475569">· puede elegir uno o dos</span></div>
-    <div class="methods">${ORDER.map((m) => `<button type="button" class="m ${f.methods.includes(m) ? 'on' : 'off'}" data-act="method" data-m="${m}">${m}<span>${METHOD_NAME[m]}</span></button>`).join('')}</div>
+    <div class="methods">${ORDER.map((m) => `<button type="button" class="m ${f.methods.includes(m) ? 'on' : 'off'}" data-act="method" data-m="${m}">${m}</button>`).join('')}</div>
     ${f.methods.length > 1 ? `<div class="banner b"><span>Se harán <b>2 procesos de fotos</b>: ${f.methods.map((m) => m + ' (' + totalOf(m) + ')').join(' y ')}. Queda pendiente hasta terminar los dos.</span></div>` : ''}
     <div class="dest">📁<span>Carpeta de destino<b id="destTxt">${f.num ? pad3(f.num) : '___'} ${esc(f.comp.trim().toUpperCase() || '—')}</b>${f.methods.length > 1 ? `<small style="display:block">${f.methods.map((m) => '└ ' + m).join('&nbsp;&nbsp;')}</small>` : ''}</span></div>
     <button class="btn red" id="startBtn" data-act="start" ${ready ? '' : 'disabled'}>${CAMI}${dup ? 'Cambie el N° identificador' : ready ? 'Iniciar registro fotográfico' : 'Complete los datos para iniciar'}</button>
@@ -433,21 +476,22 @@ async function vComponente() {
   const x = S.cur, M = curM(x), multi = mlist(x).length > 1; const photos = (await DB.byUid(x.uid)).filter((p) => pm(p, x) === M); const have = {};
   photos.forEach((p) => { have[p.slot] = p; });
   const done = photos.length, full = done >= TOTAL(), locked = x.status === 'finalizada' && !x.editing;
-  const other = mlist(x).find((m) => m !== M && mcount(x, m) < totalOf(m));
+  const other = mlist(x).find((m) => m !== M && mcount(x, m) < totalOf(m, x));
   const allFull = !missing(x).length;
-  const tabs = multi ? `<div class="tabs" role="tablist">${mlist(x).map((m) => { const ok = mcount(x, m) >= totalOf(m); return `<button role="tab" aria-selected="${m === M}" class="${m === M ? 'on' : ''}" data-act="tab" data-m="${m}">${ok ? '<span style="color:#22C55E">✓</span>' : '<span class="dot" style="background:#EAB308"></span>'}${m} · ${mcount(x, m)}/${totalOf(m)}</button>`; }).join('')}</div>` : '';
+  const tabs = multi ? `<div class="tabs" role="tablist">${mlist(x).map((m) => { const ok = mcount(x, m) >= totalOf(m, x); return `<button role="tab" aria-selected="${m === M}" class="${m === M ? 'on' : ''}" data-act="tab" data-m="${m}">${ok ? '<span style="color:#22C55E">✓</span>' : '<span class="dot" style="background:#EAB308"></span>'}${m} · ${mcount(x, m)}/${totalOf(m, x)}</button>`; }).join('')}</div>` : '';
   const obs = `<div class="sec"><h3><span class="n">✎</span>Observaciones${multi ? ' de ' + M : ''}<em>Opcional</em></h3><textarea class="ta" id="obs" data-obs="${M}" placeholder="Ej.: Unión 3 con acceso limitado por soporte." ${locked ? 'disabled' : ''}>${esc((x.obs || {})[M] || '')}</textarea></div>`;
   const next = SLOTS.find((s) => !have[s.i]);
   for (const p of photos) if (hasImg(p) && !S.thumbs[p.key]) S.thumbs[p.key] = URL.createObjectURL(photoBlob(p));
+  const canQ = x.v3 && x.status !== 'finalizada';
   const secs = SECTIONS.map((s, si) => {
     const sl = SLOTS.filter((z) => z.si === si), got = sl.filter((z) => have[z.i]).length, isCur = next && next.si === si;
-    return `<div class="sec ${isCur && !locked ? 'cur' : ''}"><h3><span class="n ${got === sl.length ? 'ok' : isCur ? 'cur' : ''}">${got === sl.length ? '✓' : si + 1}</span>${esc(s.title)}<em>${got} de ${sl.length}</em></h3>
+    return `<div class="sec ${isCur && !locked ? 'cur' : ''}"><h3><span class="n ${got === sl.length ? 'ok' : isCur ? 'cur' : ''}">${got === sl.length ? '✓' : si + 1}</span>${canQ && s.adj ? `<span class="st">${esc(s.title)}</span><em>${got} de</em><span class="nm"><button data-act="qty" data-si="${si}" data-d="-1" aria-label="Una foto menos" ${sl.length <= QMIN ? 'disabled' : ''}>−</button><span>${sl.length}</span><button data-act="qty" data-si="${si}" data-d="1" aria-label="Una foto más" ${sl.length >= QMAX ? 'disabled' : ''}>+</button></span>` : `${esc(s.title)}<em>${got} de ${sl.length}</em>`}</h3>
       <div class="slots">${sl.map((z) => { const p = have[z.i]; const th = p && S.thumbs[p.key];
         return `<button class="slot ${next && next.i === z.i && !locked ? 'next' : ''}" data-act="${p ? 'view' : 'shoot'}" data-slot="${z.i}" ${locked && !p ? 'disabled' : ''}>${th ? `<img src="${th}" alt="${esc(z.short)}">` : p ? '✓' : esc(z.short)}</button>`; }).join('')}</div></div>`;
   }).join('');
   return `<header class="hdr" style="flex-direction:column;align-items:stretch;gap:0"><div style="display:flex;align-items:center;gap:6px">
     <button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><span class="badge ${full ? 'ok' : 'wa'}" style="height:36px">#${esc(x.num)}</span>
-    <div style="flex:1;min-width:0;margin-left:6px"><div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.comp)}</div><div class="sub">${multi ? esc(mlabel(x)) + ' · 2 métodos' : esc(M) + ' · ' + esc(METHOD_NAME[M] || '')}</div></div>
+    <div style="flex:1;min-width:0;margin-left:6px"><div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.comp)}</div><div class="sub">${multi ? esc(mlabel(x)) + ' · 2 métodos' : esc(M) + (METHOD_NAME[M] ? ' · ' + esc(METHOD_NAME[M]) : '')}</div></div>
     ${locked ? '' : `<button class="hbtn g" data-act="editData" aria-label="Editar datos">${PEN}</button>`}
     <b style="font-size:22px;color:${full ? '#4ADE80' : '#fff'};margin:0 8px">${done}<span style="font-size:14px;color:#94A3B8">/${TOTAL()}</span></b>${icon(true)}</div>
     <div class="bar"><div style="width:${Math.round(done / TOTAL() * 100)}%;background:${full ? '#22C55E' : 'var(--accent)'}"></div></div>${tabs}${x.editing ? `<div class="editbar">${PEN}<span style="flex:1;font-weight:800;letter-spacing:.3px">MODO EDITOR ACTIVADO</span></div>` : ''}</header>
@@ -458,20 +502,42 @@ async function vComponente() {
     : '<button class="btn green" data-act="go" data-to="revision">→ Avanzar a la siguiente etapa</button>'}</div>`}`;
 }
 
+/* Cambiar cuántas fotos tiene una sección (4 a 15). Se agregan o quitan cuadros por la derecha. */
+async function setQty(si, d) {
+  const x = S.cur, M = curM(x), base = (PROTO[M] || PROTO.PT)[si];
+  if (!x.v3 || !base || !adj(base) || x.status === 'finalizada') return;
+  const cur = qtyOf(x, M, si, base), n = cur + d;
+  if (n < QMIN) { toast('Mínimo ' + QMIN + ' fotos por sección.'); return; }
+  if (n > QMAX) { toast('Máximo ' + QMAX + ' fotos por sección.'); return; }
+  if (d < 0) { await refreshHave(); if (S._have[(si + 1) * 100 + cur]) { toast('El último cuadro ya tiene foto. Elimínela primero.'); return; } }
+  x.qty = x.qty || {}; x.qty[M] = Object.assign({}, x.qty[M], { [si]: n });
+  await DB.put('insps', x); useMethod(M); await renumber(x, M); await loadAll(); await refreshHave(); render();
+}
+/* Si cambia la numeración (01, 02…), corrige el nombre de las fotos; las ya subidas se reemplazan en el Drive. */
+async function renumber(x, M) {
+  let moved = false; const rem = (await kv.get('removals')) || [];
+  for (const p of await DB.byUid(x.uid)) {
+    if (pm(p, x) !== M) continue;
+    const z = SLOTS.find((s) => s.i === p.slot); if (!z || z.file === p.file) continue;
+    if (p.uploaded || p.replace) { if (!hasImg(p)) continue; rem.push({ uid: x.uid, name: p.file + '.jpg', sub: p.sub || '', editing: !!x.editing }); }
+    p.file = z.file; p.uploaded = false; p.replace = false; await DB.put('photos', p); moved = true;
+  }
+  if (moved) { await kv.set('removals', rem); sync(); }
+}
 function vRevision() {
   const x = S.cur, full = !missing(x).length;
-  const rows = mlist(x).map((m) => { const k = mcount(x, m), t = totalOf(m), ok = k >= t;
+  const rows = mlist(x).map((m) => { const k = mcount(x, m), t = totalOf(m, x), ok = k >= t;
     return `<button class="banner" data-act="tab" data-m="${m}" style="background:${ok ? '#F0FDF4' : '#FEFCE8'};border-color:${ok ? '#BBF7D0' : '#FDE68A'};padding:12px 14px"><span class="mtag" style="background:#0F172A;color:#fff;height:24px">${m}</span><span class="t"><strong style="color:${ok ? '#166534' : '#854D0E'}">${ok ? 'Fotos completas' : 'Faltan ' + (t - k) + ' fotos'}</strong><small style="text-decoration:underline;font-weight:600;color:var(--ink)">Revisar fotos ›</small></span><span class="count" style="color:${ok ? '#166534' : '#854D0E'}">${k} de ${t}</span></button>`; }).join('');
-  return `<header class="hdr"><button class="back" data-act="go" data-to="componente" aria-label="Volver">${BACK}</button><div style="flex:1"><h1 style="font-size:20px;letter-spacing:0">Revisión y entrega</h1><div class="sub">#${esc(x.num)} · ${esc(x.comp)} · ${esc(mlabel(x))}</div></div>${icon(true)}</header>
+  return `<header class="hdr"><button class="back" data-act="go" data-to="componente" aria-label="Volver">${BACK}</button><div style="flex:1"><h1 style="font-size:20px;letter-spacing:0">Revisión y cierre</h1><div class="sub">#${esc(x.num)} · ${esc(x.comp)} · ${esc(mlabel(x))}</div></div>${icon(true)}</header>
   <div class="wrap">
-    <div class="card" style="gap:10px;border:2px solid #0F172A"><b style="font-size:15px">Resultado del componente</b>${resSeg(x.result || 'Pendiente')}</div>
+    <div class="card" style="gap:10px;border:2px solid #0F172A"><b style="font-size:15px;text-align:center">Resultado del componente</b>${resSeg(x.result || 'Pendiente')}</div>
     ${rows}
-    ${full ? '' : '<div class="banner y" style="font-size:13px;color:#713F12">El componente no queda liberado hasta completar todas las fotos.</div>'}
-    <div class="card" style="flex-direction:row;align-items:center;gap:12px;padding:14px 16px">👤<span><small style="color:#475569;font-size:12px">Encargado de la inspección</small><br><b>${esc(x.boss)}</b></span></div>
-    <div class="card" style="gap:4px;padding:12px 14px;font-size:12px;color:#334155"><b style="font-size:12.5px">🛡 Al finalizar, se da por verificado que:</b><span>• Las fotos corresponden al componente ${esc(x.comp)}.</span><span>• La placa de identificación y el dictamen se leen bien.</span><span>• Las fotos están nítidas, con buena luz y sin reflejos.</span></div>
+    ${full ? '' : '<div class="banner b" style="align-items:flex-start;line-height:1.35"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>La inspección solo podrá finalizarse una vez completado el registro fotográfico.</span></div>'}
+    <div class="card" style="padding:0;gap:0;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:9px 12px"><span style="width:28px;height:28px;border-radius:8px;background:#F1F5F9;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.4a7 7 0 0 1 11.6 0"/></svg></span><span style="font-size:13px;color:#64748B">Encargado de la inspección</span><b style="font-size:14px;color:#0F172A;margin-left:8px">${esc(x.boss)}</b></div>
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-top:1px solid #E2E8F0"><span style="width:28px;height:28px;border-radius:8px;background:#F1F5F9;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1L2.7 15.5l1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.4z"/><path d="M9 12l2 2 4-4"/></svg></span><div style="display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:5px"><span style="font-size:13px;color:#64748B">Al finalizar, se declara verificado que:</span><ul style="margin:0;padding-left:15px;font-size:13px;font-weight:700;color:#0F172A;line-height:1.4"><li>Las fotos corresponden al componente <span style="white-space:nowrap">${esc(x.comp)}</span>.</li><li>La placa de identificación y el dictamen son legibles.</li><li>Las fotos están nítidas, bien iluminadas y sin reflejos.</li></ul></div></div></div>
   </div>
   <div class="foot">${full ? '<button class="btn green" data-act="confirm">✓ Finalizar inspección</button><p style="margin:6px 0 0;text-align:center;font-size:12px;color:#475569">Se respaldará en Google Drive y en el Historial.</p>'
-    : '<button class="btn" style="background:#EAB308;color:#422006" data-act="go" data-to="inicio">Guardar como pendiente</button><p style="margin:6px 0 0;text-align:center;font-size:12px;color:#475569">"Finalizar" se activa cuando todos los métodos están completos.</p>'}</div>`;
+    : '<button class="btn" style="background:#EAB308;color:#422006" data-act="go" data-to="inicio">Guardar como pendiente</button>'}</div>`;
 }
 function sheetConfirm() {
   const x = S.cur; const d = document.createElement('div'); d.className = 'sheet-bg'; d.id = 'sheet';
@@ -493,7 +559,7 @@ async function sheetEdit(keep) {
   <div class="row2"><label class="f">ID del componente<input class="in" id="e_comp" value="${esc(e2.comp)}" autocapitalize="characters"></label><label class="f">N° identificador<input class="in" id="e_num" value="${esc(e2.num)}" inputmode="numeric" maxlength="3"></label></div>
   <label class="f">Encargado de la inspección<input class="in" id="e_boss" value="${esc(e2.boss)}"></label>
   <div class="f" style="font-size:12px;font-weight:600;color:#334155">Métodos</div>
-  <div class="methods">${ORDER.map((m) => `<button type="button" class="m ${e2.methods.includes(m) ? 'on' : 'off'}" data-act="editM" data-m="${m}" ${x.status === 'finalizada' && !e2.methods.includes(m) ? 'disabled' : ''}>${m}<span>${METHOD_NAME[m]}</span></button>`).join('')}</div>
+  <div class="methods">${ORDER.map((m) => `<button type="button" class="m ${e2.methods.includes(m) ? 'on' : 'off'}" data-act="editM" data-m="${m}" ${x.status === 'finalizada' && !e2.methods.includes(m) ? 'disabled' : ''}>${m}</button>`).join('')}</div>
   <div class="banner y" style="font-size:12.5px;color:#713F12">Si cambia el N° o el ID, la carpeta del Drive se renombra. Las fotos no se pierden.</div>
   <div id="e_err"></div>
   <div class="two"><button class="btn ghost" data-act="closeSheet">Cancelar</button><button class="btn red" data-act="editSave">Guardar cambios</button></div></div>`;
@@ -518,6 +584,7 @@ async function saveEdit() {
     for (const p of await DB.byUid(x.uid)) { const nk = x.uid + ':' + (p.m || first) + ':' + p.slot; if (p.key !== nk) { await DB.del('photos', p.key); p.key = nk; } p.m = p.m || first; p.sub = p.sub || ''; await DB.put('photos', p); }
     x.v2 = true; S.thumbs = {};
   }
+  if (x.status === 'finalizada') { if (comp !== x.comp) logEv(x.uid, 'edit', { field: 'Componente', from: x.comp, to: comp }); if (num !== x.num) logEv(x.uid, 'edit', { field: 'N°', from: x.num, to: num }); if (boss !== x.boss) logEv(x.uid, 'edit', { field: 'Encargado', from: x.boss, to: boss }); if (ms.join('+') !== mlist(x).join('+')) logEv(x.uid, 'edit', { field: 'Método', from: mlist(x).join('+'), to: ms.join('+') }); }
   Object.assign(x, { comp, num, boss, methods: ms, method: ms.join('+') }); if (!ms.includes(x.am)) x.am = ms[0];
   if (changed) { x.needRename = true; if (x.status === 'finalizada') x.closedSynced = false; }
   await DB.put('insps', x); $('#sheet').remove(); await loadAll(); useMethod(curM(x)); await refreshHave(); render(); toast('Datos guardados'); if (changed) sync();
@@ -533,10 +600,10 @@ function vHistorial() {
   const ALL = allInsps();
   const list = ALL.filter((x) => {
     const fin = x.status === 'finalizada';
-    if (S.filter === 'fin' && !fin) return false; if (S.filter === 'pend' && fin) return false;
+    if (S.filter === 'fin' && isPend(x)) return false; if (S.filter === 'pend' && !isPend(x)) return false;
     if (q && !(x.num === q.padStart(3, '0') || x.comp.toUpperCase().includes(q))) return false; return true;
   });
-  const nf = ALL.filter((x) => x.status === 'finalizada').length;
+  const nf = ALL.filter((x) => !isPend(x)).length;
   return `<header class="hdr"><button class="back" data-act="go" data-to="inicio" aria-label="Volver">${BACK}</button><h1 style="flex:1;font-size:21px;letter-spacing:0">Historial</h1><span class="sub">${ALL.length} carpetas</span></header>
   <div class="wrap"><input class="in" type="search" id="q" value="${esc(S.q)}" placeholder="Buscar por ID o N° (ej.: 055)" style="background:#fff">
   <div class="seg">${[['todos', 'Todos ' + ALL.length], ['fin', 'Finalizados ' + nf], ['pend', 'Pendientes ' + (ALL.length - nf)]].map(([k, l]) => `<button class="${S.filter === k ? 'on' : ''}" data-act="filter" data-k="${k}">${l}</button>`).join('')}</div>
@@ -577,7 +644,7 @@ function vRemota() {
   const x = S.cur, fin = x.status === 'finalizada', tot = totalOf(x.method);
   return `<header class="hdr"><button class="back" data-act="go" data-to="historial" aria-label="Volver">${BACK}</button><div style="flex:1;min-width:0"><h1 style="font-size:20px;letter-spacing:0">Carpeta ${esc(x.num)}</h1><div class="sub">${esc(x.serverFolder || folderName(x))}</div></div><button class="hbtn" style="background:#334155;color:#CBD5E1" data-act="editLocked">${LOCK}Editar</button></header>
   <div class="wrap"><div class="card"><dl class="kv" style="margin:0">
-    <dt>Estado</dt><dd style="color:${fin ? '#166534' : '#854D0E'}">${fin ? 'Finalizada' : 'Pendiente'}</dd>
+    <dt>Estado</dt><dd style="color:${!isPend(x) ? '#166534' : '#854D0E'}">${!isPend(x) ? 'Finalizada' : 'Pendiente'}</dd>
     ${fin && x.result ? `<dt>Resultado</dt><dd><span class="pill ${esc(x.result)}">${esc(x.result)}</span></dd>` : ''}
     <dt>Método</dt><dd>${esc(mlabel(x))}</dd><dt>Encargado</dt><dd>${esc(x.boss)}</dd>
     <dt>Inicio</dt><dd>${fmt(x.created)}</dd>${fin && x.finishedAt ? `<dt>Término</dt><dd>${fmt(x.finishedAt)}</dd>` : ''}
@@ -598,7 +665,7 @@ async function vCarpeta() {
     const tiles = SLOTS.filter((z) => ph[z.i] || ed).map((z) => { const p = ph[z.i];
       return p ? `<figure class="${ed ? 'edit' : ''}" data-act="view" data-slot="${z.i}" data-m="${m}">${S.thumbs[p.key] ? `<img src="${S.thumbs[p.key]}" alt="">` : '<img alt="">'}<figcaption>${esc(p.file)}</figcaption></figure>`
         : `<div><figure class="empty" data-act="shootOne" data-slot="${z.i}" data-m="${m}">📷<span>Tomar foto</span></figure><figcaption style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(z.file)}</figcaption></div>`; }).join('');
-    return `<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12px;color:#334155">${m} · ${Object.keys(ph).length}/${totalOf(m)}</b><div class="grid">${tiles}</div></div>`; }).join('');
+    return `<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12px;color:#334155">${m} · ${Object.keys(ph).length}/${totalOf(m, x)}</b><div class="grid">${tiles}</div></div>`; }).join('');
   useMethod(keepM);
   if (!S._ed && x.edDraft) S._ed = Object.assign({}, x.edDraft); // datos a medio editar quedan guardados aunque se cierre la app
   const ev = S._ed || {};
@@ -607,12 +674,12 @@ async function vCarpeta() {
     ${ed ? `<div class="editbar">${PEN}<span style="flex:1;font-weight:800;letter-spacing:.3px">MODO EDITOR ACTIVADO</span><span style="font-weight:600">Informes bloqueados</span></div>` : ''}</header>
   <div class="wrap" style="${ed ? 'background:#FFF7ED' : ''}">
   ${fin && !ed && x.editedAt ? `<div class="rbanner" style="background:#16A34A;border-color:#16A34A;color:#fff"><span style="font-size:22px">✓</span><span><b>Listo para descargar</b><small>Edición guardada · ${fmt(x.editedAt)}</small></span></div>` : ''}
-  ${fin ? (ed ? `<div class="card" style="gap:10px"><b>Resultado del componente</b>${resSeg(r)}</div>` : `<div class="rbanner" style="background:${RB[0]};border-color:${RB[1]};color:${RB[2]}"><span style="width:34px;height:34px;border-radius:999px;background:${RB[2]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">${RB[3]}</span><span><b>${r}</b><small>${RB[4]}${x.finishedAt ? ' · ' + fmt(x.finishedAt) : ''}</small></span></div>`) : ''}
+  ${fin ? (ed || r === 'Pendiente' ? `<div class="card" style="gap:10px"><b style="text-align:center">Resultado del componente</b>${resSeg(r)}</div>` : `<div class="rbanner" style="background:${RB[0]};border-color:${RB[1]};color:${RB[2]}"><span style="width:34px;height:34px;border-radius:999px;background:${RB[2]};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">${RB[3]}</span><span><b>${r}</b><small>${RB[4]}${x.finishedAt ? ' · ' + fmt(x.finishedAt) : ''}</small></span></div>`) : ''}
   ${ed ? `<div class="card" style="gap:10px;border:1.5px solid #FDBA74"><b>Datos de la inspección</b>
     <div class="row2"><label class="elbl">ID del componente<input class="ein" data-ed="comp" value="${esc(ev.comp ?? x.comp)}" autocapitalize="characters"></label><label class="elbl">N° identificador<input class="ein" data-ed="num" value="${esc(ev.num ?? x.num)}" inputmode="numeric" maxlength="3"></label></div>
     <label class="elbl">Encargado de la inspección<input class="ein" data-ed="boss" value="${esc(ev.boss ?? x.boss)}"></label>
     <div style="display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#475569"><span>Métodos: <b style="color:var(--ink)">${esc(mlabel(x))}</b></span><span>Término: <b style="color:var(--ink)">${fmt(x.finishedAt)}</b></span></div></div>` : `<div class="card"><dl class="kv" style="margin:0">
-    <dt>Estado</dt><dd style="color:${fin ? '#166534' : '#854D0E'}">${fin ? 'Finalizada' : 'Pendiente'}</dd>
+    <dt>Estado</dt><dd style="color:${!isPend(x) ? '#166534' : '#854D0E'}">${!isPend(x) ? 'Finalizada' : 'Pendiente'}</dd>
     <dt>Componente</dt><dd>${esc(x.comp)}</dd><dt>Métodos</dt><dd>${esc(mlabel(x))}</dd><dt>Encargado</dt><dd>${esc(x.boss)}</dd>
     <dt>Inicio</dt><dd>${fmt(x.created)}</dd>${fin ? `<dt>Término</dt><dd>${fmt(x.finishedAt)}</dd>` : ''}
     <dt>Respaldo en Drive</dt><dd style="color:${up === photos.length && photos.length ? '#166534' : '#C2410C'}">${up}/${photos.length} subidas</dd></dl></div>`}
@@ -632,14 +699,19 @@ async function openCamera(slot) {
   camSlot = SLOTS.find((s) => s.i === slot);
   const d = document.createElement('div'); d.className = 'cam'; d.id = 'cam';
   d.innerHTML = `<video id="vid" playsinline autoplay muted></video><img class="shot hide" id="shot" alt=""><div class="guide" id="guide"></div>
-  <div class="top"><div class="lbl">${esc(SECTIONS[camSlot.si].title)} · ${esc(camSlot.short)}<small>Foto ${camSlot.i} de ${TOTAL()} · gire el celular en horizontal</small></div><button class="x" data-act="camClose" aria-label="Cerrar">✕</button></div>
+  <div class="rot"><svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>Gire el equipo a horizontal</b><span>Las fotos solo se pueden tomar con el equipo en horizontal.</span><span>¿Ya lo giró y no cambia? Active la <em>rotación automática</em> del equipo.</span></div>
+  <div class="top"><div class="lbl">${esc(SECTIONS[camSlot.si].title)} · ${esc(camSlot.short)}<small>Foto ${camSlot.n} de ${TOTAL()} · con el equipo en horizontal</small></div><button class="x" data-act="camClose" aria-label="Cerrar">✕</button></div>
   <div class="bot" id="camBot"><button class="shutter" data-act="snap" aria-label="Tomar foto"></button></div>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); camOrient();
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false });
     $('#vid').srcObject = stream;
-  } catch (e) { closeCamera(); $('#filecam').click(); }
+  } catch (e) { logErr('Cámara', 'Media', 'No se pudo abrir la cámara de PFI; se usó la del sistema', 'getUserMedia: ' + (e.name || '') + ' (' + (e.message || '') + ')'); closeCamera(); $('#filecam').click(); }
 }
+/* Fotos solo en horizontal: en vertical se tapa la cámara y se apaga el botón. */
+function camOrient() { const c = $('#cam'); if (c) c.classList.toggle('vert', innerHeight > innerWidth); }
+addEventListener('resize', camOrient); addEventListener('orientationchange', () => setTimeout(camOrient, 200));
+const HORIZ_MSG = 'La foto debe tomarse con el equipo en horizontal.';
 function closeCamera() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; const c = $('#cam'); if (c) c.remove(); }
 function scaleToJpeg(src, w, h) {
   const k = Math.min(1, MAX_SIDE / Math.max(w, h)); const c = document.createElement('canvas');
@@ -648,6 +720,8 @@ function scaleToJpeg(src, w, h) {
 }
 async function snap() {
   const v = $('#vid'); if (!v || !v.videoWidth) return;
+  camOrient(); if ($('#cam.vert')) return;
+  if (v.videoWidth < v.videoHeight) { toast(HORIZ_MSG); return; }
   lastShot = await scaleToJpeg(v, v.videoWidth, v.videoHeight); showReview();
 }
 function showReview() {
@@ -663,6 +737,9 @@ async function savePhoto(blob, slot) {
   const M = curM(x), key = keyOf(x, M, slot), old = await DB.get('photos', key);
   await DB.put('photos', { key, uid: x.uid, m: M, sub: old ? old.sub || '' : (mlist(x).length > 1 ? M : ''), slot, file: z.file, buf, takenAt: Date.now(), uploaded: false, replace: !!(old && old.uploaded) || !!(old && old.replace) });
   delete S.thumbs[key];
+  const src = S._src || {}; S._src = null;
+  await logEv(x.uid, 'shot', { m: M, slot, hash: await sha256(buf), src: src.src || 'cam', fileDate: src.fileDate || 0 });
+  if (old) await logEv(x.uid, 'rep', { m: M, slot, lbl: z.title || z.short || '' });
   await loadAll(); sync(); return true;
 }
 async function usePhoto() {
@@ -670,13 +747,13 @@ async function usePhoto() {
   await refreshHave();
   const next = SLOTS.find((s) => !S._have[s.i]);
   if (S._single) { S._single = false; closeCamera(); go(S._back || 'componente'); S._back = ''; return; }
-  if (next && stream) { camSlot = next; $('#cam .lbl').innerHTML = `${esc(SECTIONS[next.si].title)} · ${esc(next.short)}<small>Foto ${next.i} de ${TOTAL()} · gire el celular en horizontal</small>`; retake(); }
+  if (next && stream) { camSlot = next; $('#cam .lbl').innerHTML = `${esc(SECTIONS[next.si].title)} · ${esc(next.short)}<small>Foto ${next.n} de ${TOTAL()} · con el equipo en horizontal</small>`; retake(); }
   else { closeCamera(); go('componente'); }
 }
 async function refreshHave() { S._have = {}; const x = S.cur, M = curM(x); (await DB.byUid(x.uid)).forEach((p) => { if (pm(p, x) === M) S._have[p.slot] = true; }); }
 $('#filecam').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !camSlot) return;
-  const bmp = await createImageBitmap(f); await savePhoto(await scaleToJpeg(bmp, bmp.width, bmp.height), camSlot.i); go('componente');
+  const bmp = await createImageBitmap(f); if (bmp.width < bmp.height) { toast(HORIZ_MSG); return; } S._src = { src: Date.now() - (f.lastModified || Date.now()) > 120000 ? 'gal' : 'cam', fileDate: f.lastModified || 0 }; await savePhoto(await scaleToJpeg(bmp, bmp.width, bmp.height), camSlot.i); go('componente');
 });
 
 /* ==================== Sin zoom en la app (solo en las fotos) ==================== */
@@ -712,12 +789,20 @@ async function openViewer(slot) {
   const url = hasImg(p) ? URL.createObjectURL(photoBlob(p)) : '';
   const d = document.createElement('div'); d.className = 'viewer'; d.id = 'viewer'; d.dataset.slot = slot;
   d.innerHTML = `${url ? `<img src="${url}" alt="">` : `<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#94A3B8;padding:24px;text-align:center">${p.broken ? 'Esta foto no se guardó bien. Tómela de nuevo.' : 'La copia del celular ya se borró (está en el Drive).'}</div>`}
-  <div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.7),transparent)"><div style="flex:1;font-size:15px;font-weight:700">${esc(SECTIONS[z.si].title)} · ${esc(z.short)}<small style="display:block;font-size:12px;font-weight:500;opacity:.8">Foto ${z.i} de ${TOTAL()} · ${p.uploaded ? 'respaldada en Drive' : 'por subir'}</small></div><button data-act="viewClose" aria-label="Cerrar" style="width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px">✕</button></div>
+  <div style="position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.7),transparent)"><div style="flex:1;font-size:15px;font-weight:700">${esc(SECTIONS[z.si].title)} · ${esc(z.short)}<small style="display:block;font-size:12px;font-weight:500;opacity:.8">Foto ${z.n} de ${TOTAL()} · ${p.uploaded ? 'respaldada en Drive' : 'por subir'}</small></div><button data-act="viewClose" aria-label="Cerrar" style="width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px">✕</button></div>
   ${locked ? '' : `<div class="acts"><button class="pillb r" data-act="delAsk">🗑 Eliminar</button><button class="pillb g" data-act="retakePhoto">📷 Tomar otra</button></div>`}`;
   document.body.appendChild(d);
   const im = d.querySelector('img'); if (im) enablePinch(im);
 }
 function closeViewer() { const v = $('#viewer'); if (v) v.remove(); }
+
+/* Modelo del equipo para el Setup: Android (Chrome) lo entrega, por ejemplo "SM-A546E". iPhone no lo entrega. */
+async function devModel() {
+  try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) { const v = await navigator.userAgentData.getHighEntropyValues(['model']); if (v.model) return v.model; } } catch (e) {}
+  const ua = navigator.userAgent, m = ua.match(/Android [\d.]+; ([^;)]+)\)/);
+  if (m && m[1].trim() !== 'K') return m[1].trim();
+  return /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : '';
+}
 
 /* ==================== Aviso para instalar ==================== */
 let installEvt = null;
@@ -738,7 +823,7 @@ function showInstall() {
 }
 
 /* ==================== Navegación y acciones ==================== */
-async function go(screen) { S.screen = screen; window.scrollTo(0, 0); await render(); }
+async function go(screen) { S.screen = screen; window.scrollTo(0, 0); await render(); if (S._updLater) { S._updLater = false; checkUpdate(); } showAviso(); }
 async function render() {
   const ae = document.activeElement;
   if (S.screen === 'inicio' && ae && ae.dataset && ae.dataset.f && $('#dupBox')) { updateCloud(); updateForm(); return; }
@@ -781,12 +866,13 @@ document.addEventListener('click', async (e) => {
   if (a === 'start') {
     const f = S.form; if (dupState()) return;
     const ms = ORDER.filter((m) => f.methods.includes(m));
-    const x = { uid: uuid(), v2: true, num: pad3(f.num), comp: f.comp.trim().toUpperCase(), methods: ms, method: ms.join('+'), am: ms[0], result: 'Pendiente', obs: {}, boss: f.boss.trim(), created: Date.now(), status: 'proceso', device: S.device };
-    await DB.put('insps', x); S.form = { comp: '', num: '', boss: '', methods: [] }; S.cur = x; useMethod(x.am); await loadAll(); await refreshHave(); go('componente');
+    const x = { uid: uuid(), v2: true, v3: true, qty: {}, num: pad3(f.num), comp: f.comp.trim().toUpperCase(), methods: ms, method: ms.join('+'), am: ms[0], result: 'Pendiente', obs: {}, boss: f.boss.trim(), created: Date.now(), status: 'proceso', device: S.device };
+    await DB.put('insps', x); logEv(x.uid, 'start'); S.form = { comp: '', num: '', boss: '', methods: [] }; S.cur = x; useMethod(x.am); await loadAll(); await refreshHave(); go('componente');
   }
   if (a === 'method') { const f = S.form, m = b.dataset.m; if (f.methods.includes(m)) f.methods = f.methods.filter((k) => k !== m); else if (f.methods.length >= 2) { toast('Máximo 2 métodos por componente.'); return; } else f.methods = f.methods.concat(m); render(); return; }
   if (a === 'tab') { const x = S.cur; x.am = b.dataset.m; await DB.put('insps', x); useMethod(x.am); await refreshHave(); go('componente'); return; }
-  if (a === 'result') { const x = S.cur; x.result = b.dataset.r; await DB.put('insps', x); render(); return; }
+  if (a === 'qty') { await setQty(+b.dataset.si, +b.dataset.d); return; }
+  if (a === 'result') { const x = S.cur; if (x.result !== b.dataset.r) { if (x.status === 'finalizada') logEv(x.uid, 'edit', { field: 'Resultado', from: x.result, to: b.dataset.r }); else logEv(x.uid, 'result', { val: b.dataset.r }); } x.result = b.dataset.r; const fin = x.status === 'finalizada' && !x.editing; if (fin) x.closedSynced = false; await DB.put('insps', x); render(); if (fin) sync(); return; }
   if (a === 'editData') { sheetEdit(); return; }
   if (a === 'editM') { const m = b.dataset.m, e2 = S._edit; if (e2.methods.includes(m)) { if (e2.locked.includes(m)) { toast('Ese método ya tiene fotos.'); return; } e2.methods = e2.methods.filter((k) => k !== m); } else if (e2.methods.length >= 2) { toast('Máximo 2 métodos.'); return; } else e2.methods.push(m); sheetEdit(true); return; }
   if (a === 'editSave') { await saveEdit(); return; }
@@ -802,6 +888,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'shoot') { await refreshHave(); openCamera(+b.dataset.slot); }
   if (a === 'view') { if (b.dataset.m && S.cur.am !== b.dataset.m) { S.cur.am = b.dataset.m; useMethod(b.dataset.m); } openViewer(+b.dataset.slot); }
   if (a === 'viewClose') closeViewer();
+  if (a === 'avisoOk') { closeAviso(); return; }
   if (a === 'rview') { openRemoteViewer(b.dataset.id, b.dataset.n); return; }
   if (a === 'editLocked') { sheetLocked(); return; }
   if (a === 'retakePhoto') { const sl = +$('#viewer').dataset.slot; closeViewer(); await refreshHave(); S._have[sl] = false; S._single = true; S._back = S.screen; openCamera(sl); }
@@ -811,7 +898,7 @@ document.addEventListener('click', async (e) => {
     const sh = $('#sheet'); if (sh) sh.remove();
     const sl = +$('#viewer').dataset.slot, x = S.cur, key = keyOf(x, curM(x), sl), p = await DB.get('photos', key);
     if (p && (p.uploaded || p.replace)) { const rem = (await kv.get('removals')) || []; rem.push({ uid: x.uid, name: p.file + '.jpg', sub: p.sub || '', editing: !!x.editing }); await kv.set('removals', rem); }
-    await DB.del('photos', key); delete S.thumbs[key]; closeViewer(); await loadAll(); await refreshHave(); render(); toast('Foto eliminada'); sync();
+    logEv(x.uid, 'del', { m: curM(x), slot: sl }); await DB.del('photos', key); delete S.thumbs[key]; closeViewer(); await loadAll(); await refreshHave(); render(); toast('Foto eliminada'); sync();
   }
   if (a === 'snap') snap();
   if (a === 'retake') retake();
@@ -820,7 +907,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'confirm') sheetConfirm();
   if (a === 'closeSheet') $('#sheet').remove();
   if (a === 'finalize') {
-    $('#sheet').remove(); const x = S.cur; x.status = 'finalizada'; x.finishedAt = Date.now(); x.result = x.result || 'Pendiente'; await DB.put('insps', x);
+    $('#sheet').remove(); const x = S.cur; x.status = 'finalizada'; x.finishedAt = Date.now(); x.result = x.result || 'Pendiente'; await DB.put('insps', x); logEv(x.uid, 'finish'); logEv(x.uid, 'result', { val: x.result });
     await loadAll(); go('cierre'); sync(); setTimeout(() => { if (S.screen === 'cierre') go('inicio'); }, 2800);
   }
   if (a === 'instClose') { sessionStorage.setItem('pfiNoInstall', '1'); $('#inst').remove(); }
@@ -836,7 +923,54 @@ document.addEventListener('click', async (e) => {
 
 window.addEventListener('online', () => { S.online = true; hello(); sync(); });
 window.addEventListener('offline', () => { S.online = false; render(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (navigator.onLine && Date.now() - (S.lastHello || 0) > 5 * 60000) hello(); sync(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; checkUpdate(); if (navigator.onLine && Date.now() - (S.lastHello || 0) > 5 * 60000) hello(); sync(); });
+
+/* ==================== Actualización automática ====================
+   Al abrir o volver a la app se revisa la versión publicada en GitHub. Si hay una más nueva, la app se recarga sola.
+   Nunca con la cámara o un visor abiertos: todo está guardado, así que no se pierde nada. */
+async function checkUpdate() {
+  if (!navigator.onLine || location.protocol !== 'https:') return;
+  try {
+    const t = await (await fetch('./index.html', { cache: 'no-store' })).text();
+    const m = t.match(/APP_VERSION = '([^']+)'/); if (!m || !vlt(APP_VERSION, m[1])) return;
+    if (sessionStorage.getItem('pfiUpd') === m[1]) return; // ya se intentó con esta versión
+    if (stream || $('#viewer') || $('#sheet')) { S._updLater = true; return; }
+    sessionStorage.setItem('pfiUpd', m[1]);
+    const d = document.createElement('div'); d.className = 'sheet-bg'; d.style.alignItems = 'center'; d.style.zIndex = 60;
+    d.innerHTML = `<div class="sheet" style="border-radius:18px;max-width:280px;text-align:center;align-items:center"><div class="spin"></div><h3>Actualizando PFI</h3><p style="margin:0">Versión ${esc(m[1])}</p></div>`;
+    document.body.appendChild(d);
+    try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
+    setTimeout(() => location.reload(), 900);
+  } catch (e) { /* sin señal: se revisa la próxima vez */ }
+}
+
+/* ==================== Avisos del Setup ====================
+   Ventana con el aviso (Actualización azul, Aviso amarillo, Urgente rojo). Sale una sola vez por equipo,
+   se cierra sola al cumplirse el tiempo o con "Entendido". */
+const AVC = { Actualizacion: ['#2563EB', 'Actualización', 'i'], Aviso: ['#CA8A04', 'Aviso', '!'], Urgente: ['#DC2626', 'Urgente', '!'] };
+async function showAviso() {
+  if ($('#aviso') || stream || $('#viewer') || $('#sheet') || !['inicio', 'historial', 'carpeta', 'remota'].includes(S.screen)) return;
+  const seenL = (await kv.get('avisosVistos')) || [];
+  const a = (S.config.avisos || []).find((x) => !seenL.includes(x.id)); if (!a) return;
+  const c = AVC[a.tipo] || AVC.Aviso, seg = Number(a.seg) || 0;
+  const d = document.createElement('div'); d.className = 'sheet-bg'; d.id = 'aviso'; d.style.alignItems = 'center'; d.style.padding = '20px'; d.style.zIndex = 45;
+  d.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" style="border-radius:18px;max-width:360px;gap:10px;border-top:6px solid ${c[0]}">
+    <div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:999px;background:${c[0]};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${c[2]}</span><b style="font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:${c[0]}">${c[1]}</b>${seg ? `<span id="avT" style="margin-left:auto;font-size:12px;font-weight:700;color:#64748B;background:#F1F5F9;padding:2px 8px;border-radius:999px">${seg} s</span>` : ''}</div>
+    ${a.titulo ? `<h3 style="margin:0">${esc(a.titulo)}</h3>` : ''}<p style="margin:0;font-size:15px;color:#334155;line-height:1.5">${esc(a.mensaje)}</p>
+    ${seg ? `<div style="height:4px;background:#E2E8F0;border-radius:999px;overflow:hidden"><div id="avBar" style="height:100%;width:100%;background:${c[0]};transition:width ${seg}s linear"></div></div>` : ''}
+    <button class="btn" style="background:${c[0]};color:#fff" data-act="avisoOk">Entendido</button></div>`;
+  document.body.appendChild(d);
+  S._aviso = a.id;
+  if (seg) { requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#avBar'); if (b) b.style.width = '0%'; }));
+    let left = seg; S._avTimer = setInterval(() => { left--; const t = $('#avT'); if (t) t.textContent = left + ' s'; if (left <= 0) closeAviso(); }, 1000); }
+}
+async function closeAviso() {
+  clearInterval(S._avTimer); const d = $('#aviso'); if (d) d.remove();
+  const id = S._aviso; if (!id) return; S._aviso = null;
+  const l = (await kv.get('avisosVistos')) || []; if (!l.includes(id)) { l.push(id); await kv.set('avisosVistos', l.slice(-100)); }
+  api('seen', { id }).catch(() => {});
+  setTimeout(showAviso, 600); // si hay otro aviso activo, se muestra después
+}
 setInterval(() => sync(), 60000);
 
 /* ==================== Inicio ==================== */
@@ -847,7 +981,7 @@ setInterval(() => sync(), 60000);
   S.config = await kv.get('config') || {}; S.remoteNums = await kv.get('remoteNums') || []; S.remote = await kv.get('remoteInsps') || [];
   if (S.config.sections) applySections(S.config.sections);
   await loadAll(); await render(); setTimeout(showInstall, 800);
-  await hello(); sync();
+  await hello(); sync(); checkUpdate();
 })();
 </script>
 </body>

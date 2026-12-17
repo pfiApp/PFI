@@ -1,6 +1,6 @@
 // PFI · Service worker: deja la app disponible sin señal.
 // Al publicar una actualización, cambie VERSION (debe coincidir con APP_VERSION en index.html).
-const VERSION = 'pfi-2.1.1';
+const VERSION = 'pfi-2.5.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
